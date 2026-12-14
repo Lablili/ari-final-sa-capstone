@@ -174,7 +174,7 @@
             vesselName:         dto.vesselName,
             boatNumber:         dto.boatNumber,
             permitNumber:       dto.permitNumber,
-            captureMethod:      dto.captureMethod,
+            captureMethod:      (dto.captureMethod || "").trim(),
             contactNumber:      dto.contactNumber,
             registrationStatus: dto.registrationStatus
         };

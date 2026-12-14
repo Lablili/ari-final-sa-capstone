@@ -162,46 +162,174 @@ namespace ari_final_sa_capstone.Controllers
             });
         }
 
-        // GET /api/feedback/{id}/related  — get related reports
+        // GET /api/feedback/{id}/related  — get related reports using multi-factor matching
         [HttpGet("{id}/related")]
         public async Task<IActionResult> GetRelated(int id)
         {
             var target = await _db.FeedbackMessages.FindAsync(id);
             if (target == null) return NotFound();
 
-            if (string.IsNullOrEmpty(target.FlaggedPlace) || target.FlaggedPlace.Contains("Unknown", StringComparison.OrdinalIgnoreCase))
-            {
-                return Ok(new List<object>()); // Return empty if no specific location
-            }
+            // Check unmerged reports within a +/- 2 day window
+            var windowStart = target.DateReceived.AddDays(-2);
+            var windowEnd = target.DateReceived.AddDays(2);
 
-            // Define a time window (e.g., same day, or +/- 12 hours)
-            var windowStart = target.DateReceived.AddDays(-1);
-            var windowEnd = target.DateReceived.AddDays(1);
-
-            var related = await _db.FeedbackMessages
-                .Where(f => f.Id != id 
-                         && f.FlaggedPlace == target.FlaggedPlace
-                         && f.DateReceived >= windowStart 
+            var candidates = await _db.FeedbackMessages
+                .Where(f => f.Id != id
+                         && f.GroupId == null
+                         && f.DateReceived >= windowStart
                          && f.DateReceived <= windowEnd)
                 .OrderByDescending(f => f.DateReceived)
                 .ThenByDescending(f => f.TimeReceived)
                 .ToListAsync();
 
-            var result = related.Select(f => new
-            {
-                id = f.Id,
-                cat = f.Category,
-                sender = f.Sender,
-                contact = f.ContactNumber,
-                priority = f.PriorityLevel,
-                flaggedPlace = f.FlaggedPlace,
-                time = f.DateReceived.ToString("yyyy-MM-dd") + " " + f.TimeReceived.ToString(@"hh\:mm"),
-                status = f.Status,
-                subject = f.Subject,
-                msg = f.Message
-            });
+            bool targetHasPlace = !string.IsNullOrWhiteSpace(target.FlaggedPlace)
+                && !target.FlaggedPlace.Contains("Unknown", StringComparison.OrdinalIgnoreCase);
 
-            return Ok(result);
+            string targetPhone = NormalizePhone(target.ContactNumber);
+            string targetText = $"{target.Subject} {target.Message}".ToLowerInvariant();
+            var targetThemes = DetectIncidentThemes(targetText);
+            var targetWords = ExtractSignificantWords(targetText);
+            DateTime targetTimestamp = target.DateReceived.Date + target.TimeReceived;
+
+            var matched = new List<object>();
+
+            foreach (var f in candidates)
+            {
+                var reasons = new List<string>();
+                string candText = $"{f.Subject} {f.Message}".ToLowerInvariant();
+                DateTime candTimestamp = f.DateReceived.Date + f.TimeReceived;
+                double hoursApart = Math.Abs((targetTimestamp - candTimestamp).TotalHours);
+
+                // 1. Same known Barangay / Location
+                if (targetHasPlace && string.Equals(f.FlaggedPlace, target.FlaggedPlace, StringComparison.OrdinalIgnoreCase))
+                {
+                    reasons.Add($"Same Location ({f.FlaggedPlace})");
+                }
+
+                // 2. Same Incident / Accident Keyword Theme within 24 hours
+                var candThemes = DetectIncidentThemes(candText);
+                var sharedThemes = targetThemes.Intersect(candThemes).ToList();
+                if (sharedThemes.Any() && hoursApart <= 24)
+                {
+                    reasons.Add($"Same Incident ({string.Join(", ", sharedThemes)})");
+                }
+
+                // 3. Same Sender / Contact Number (follow-up report)
+                string candPhone = NormalizePhone(f.ContactNumber);
+                if (!string.IsNullOrEmpty(targetPhone) && targetPhone == candPhone)
+                {
+                    reasons.Add("Same Sender");
+                }
+
+                // 4. Concurrent SOS / Critical Emergency within 12 hours
+                bool bothEmergency = (string.Equals(target.Category, "sos", StringComparison.OrdinalIgnoreCase)
+                                      || string.Equals(target.PriorityLevel, "Critical", StringComparison.OrdinalIgnoreCase))
+                                  && (string.Equals(f.Category, "sos", StringComparison.OrdinalIgnoreCase)
+                                      || string.Equals(f.PriorityLevel, "Critical", StringComparison.OrdinalIgnoreCase));
+                if (bothEmergency && hoursApart <= 12)
+                {
+                    reasons.Add("Concurrent Emergency / SOS");
+                }
+
+                // 5. Shared Specific Keywords (2+ meaningful words, e.g. boat name, landmark, gear)
+                var candWords = ExtractSignificantWords(candText);
+                var sharedWords = targetWords.Intersect(candWords).ToList();
+                if (sharedWords.Count >= 2)
+                {
+                    reasons.Add($"Matching Details ({string.Join(", ", sharedWords.Take(3))})");
+                }
+
+                if (reasons.Any())
+                {
+                    matched.Add(new
+                    {
+                        id = f.Id,
+                        cat = f.Category,
+                        sender = f.Sender,
+                        contact = f.ContactNumber,
+                        priority = f.PriorityLevel,
+                        flaggedPlace = f.FlaggedPlace,
+                        time = f.DateReceived.ToString("yyyy-MM-dd") + " " + f.TimeReceived.ToString(@"hh\:mm"),
+                        status = f.Status,
+                        subject = f.Subject,
+                        msg = f.Message,
+                        matchReason = string.Join(" • ", reasons)
+                    });
+                }
+            }
+
+            return Ok(matched);
+        }
+
+        private static string NormalizePhone(string? phone)
+        {
+            if (string.IsNullOrWhiteSpace(phone)) return "";
+            string digits = new string(phone.Where(char.IsDigit).ToArray());
+            if (digits.StartsWith("63") && digits.Length == 12) digits = "0" + digits.Substring(2);
+            return digits;
+        }
+
+        private static HashSet<string> DetectIncidentThemes(string text)
+        {
+            var themes = new HashSet<string>();
+            if (string.IsNullOrWhiteSpace(text)) return themes;
+
+            if (ContainsAny(text, "dynamite", "dinamita", "illegal", "kuryente", "hilo", "cyanide", "compressor", "trawl", "hulbot", "liba-liba", "sudlod", "baling", "badlongon"))
+                themes.Add("Illegal Fishing");
+
+            if (ContainsAny(text, "accident", "aksidente", "disgrasya", "bangga", "collision", "crash", "hit", "nabangga"))
+                themes.Add("Maritime Accident");
+
+            if (ContainsAny(text, "capsize", "capsized", "tikyaob", "natumba", "lunod", "sinking", "sink", "missing", "nawala", "anod", "mayday", "rescue", "saklolo", "tabang"))
+                themes.Add("Rescue / Capsized");
+
+            if (ContainsAny(text, "engine", "makina", "guba", "nabuslot", "nasira", "stranded", "lutaw", "drift", "dehado", "motor"))
+                themes.Add("Vessel / Engine Trouble");
+
+            if (ContainsAny(text, "sunog", "fire", "burn", "nasunog", "smoke", "aso"))
+                themes.Add("Fire / Explosion");
+
+            if (ContainsAny(text, "medical", "hospital", "ospital", "samad", "dugo", "injured", "injury", "sakit", "giatake", "unconscious"))
+                themes.Add("Medical Emergency");
+
+            if (ContainsAny(text, "bagyo", "storm", "typhoon", "balod", "waves", "hangin", "oil spill", "hazard", "debris"))
+                themes.Add("Weather / Sea Hazard");
+
+            return themes;
+        }
+
+        private static bool ContainsAny(string text, params string[] keywords)
+        {
+            foreach (var kw in keywords)
+            {
+                if (text.Contains(kw, StringComparison.OrdinalIgnoreCase)) return true;
+            }
+            return false;
+        }
+
+        private static HashSet<string> ExtractSignificantWords(string text)
+        {
+            var stopWords = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "about", "after", "again", "bantay", "dagat", "from", "have", "here", "incident",
+                "message", "near", "palihug", "please", "report", "reported", "sending", "thank",
+                "thanks", "their", "there", "these", "this", "today", "urgent", "where", "with",
+                "among", "ang", "duol", "kami", "kini", "mga", "namo", "nako", "need", "help",
+                "general", "concern", "hardware", "sms"
+            };
+
+            var words = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (string.IsNullOrWhiteSpace(text)) return words;
+
+            var tokens = text.Split(new[] { ' ', '\t', '\r', '\n', ',', '.', '!', '?', ':', ';', '-', '/', '(', ')', '"', '\'' }, StringSplitOptions.RemoveEmptyEntries);
+            foreach (var tok in tokens)
+            {
+                if (tok.Length >= 5 && !stopWords.Contains(tok) && tok.Any(char.IsLetter))
+                {
+                    words.Add(tok);
+                }
+            }
+            return words;
         }
 
         // PATCH /api/feedback/{id}/status  — update status only
@@ -492,9 +620,9 @@ namespace ari_final_sa_capstone.Controllers
         {
             if (string.IsNullOrWhiteSpace(msg)) return "Unknown";
             var m = msg.ToLower();
-            if (m.Contains("patao")) return "Patao";
-            if (m.Contains("sulangan")) return "Sulangan";
-            if (m.Contains("guiwanon")) return "Guiwanon";
+            if (m.Contains("patao") || m.Contains("pataw")) return "Patao";
+            if (m.Contains("sulangan") || m.Contains("sulangon")) return "Sulangan";
+            if (m.Contains("guiwanon") || m.Contains("guiwanun") || m.Contains("giwanon")) return "Guiwanon";
             return "Unknown";
         }
     }

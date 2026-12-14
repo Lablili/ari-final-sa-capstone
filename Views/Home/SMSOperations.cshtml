@@ -101,14 +101,23 @@
                     <svg width="20" height="20" fill="none" stroke="#64748b" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
                     Recent SMS Log
                 </h3>
-                <div class="sms-log-toolbar" style="display:flex; gap:10px;">
-                    <div class="sms-date-range" style="display:flex; gap:5px; align-items:center;">
-                        <input type="date" class="filter-dropdown" style="padding:5px 10px; border:1px solid #cbd5e1; border-radius:6px;">
-                        <span style="color:#64748b;">to</span>
-                        <input type="date" class="filter-dropdown" style="padding:5px 10px; border:1px solid #cbd5e1; border-radius:6px;">
+                <div class="sms-log-toolbar" style="display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap;">
+                    <div class="sms-date-range">
+                        <div class="sms-date-field">
+                            <label for="smsDateFrom" class="sms-date-label">From Date</label>
+                            <input type="date" id="smsDateFrom" class="sms-date-input">
+                        </div>
+                        <span class="sms-date-sep">to</span>
+                        <div class="sms-date-field">
+                            <label for="smsDateTo" class="sms-date-label">To Date</label>
+                            <input type="date" id="smsDateTo" class="sms-date-input">
+                        </div>
                     </div>
-                    <button id="btnExportReport" class="btn-outline" style="padding:5px 12px;">Export Report</button>
-                    <button id="btnRetryFailed" class="btn-primary" style="padding:5px 12px;">Retry Failed</button>
+                    <div class="sms-toolbar-actions">
+                        <button id="btnClearSmsDates" type="button" class="btn-outline" style="display:none; width:auto !important; min-height:32px !important; padding:6px 10px !important; font-size:0.78rem !important;">Clear</button>
+                        <button id="btnExportReport" class="btn-outline">Export Report</button>
+                        <button id="btnRetryFailed" class="btn-primary">Retry Failed</button>
+                    </div>
                 </div>
             </div>
 
@@ -141,12 +150,32 @@
 @section Scripts {
     <script>
         let currentTab = 'sent';
+        let currentSmsData = [];
+
+        function applyDateFilter(data) {
+            const fromVal = document.getElementById('smsDateFrom')?.value || '';
+            const toVal = document.getElementById('smsDateTo')?.value || '';
+            const clearBtn = document.getElementById('btnClearSmsDates');
+            if (clearBtn) clearBtn.style.display = (fromVal || toVal) ? 'inline-flex' : 'none';
+            if (!fromVal && !toVal) return data;
+
+            const fromDate = fromVal ? new Date(fromVal + 'T00:00:00') : null;
+            const toDate = toVal ? new Date(toVal + 'T23:59:59') : null;
+
+            return data.filter(msg => {
+                const d = new Date(msg.timestampSent);
+                if (isNaN(d.getTime())) return true;
+                if (fromDate && d < fromDate) return false;
+                if (toDate && d > toDate) return false;
+                return true;
+            });
+        }
 
         async function loadSentMessages() {
             try {
                 const response = await fetch('/api/SmsLogsApi/sent');
-                const data = await response.json();
-                renderTable(data, 'sent');
+                currentSmsData = await response.json();
+                renderTable(applyDateFilter(currentSmsData), 'sent');
             } catch (e) {
                 console.error('Error fetching sent messages:', e);
             }
@@ -155,8 +184,8 @@
         async function loadReceivedMessages() {
             try {
                 const response = await fetch('/api/SmsLogsApi/received');
-                const data = await response.json();
-                renderTable(data, 'received');
+                currentSmsData = await response.json();
+                renderTable(applyDateFilter(currentSmsData), 'received');
             } catch (e) {
                 console.error('Error fetching received messages:', e);
             }
@@ -219,6 +248,19 @@
             const btnReceived = document.getElementById('btnReceivedMessages');
             const btnRetry = document.getElementById('btnRetryFailed');
             const btnExport = document.getElementById('btnExportReport');
+            const dateFromEl = document.getElementById('smsDateFrom');
+            const dateToEl = document.getElementById('smsDateTo');
+            const btnClearDates = document.getElementById('btnClearSmsDates');
+
+            if (dateFromEl) dateFromEl.addEventListener('change', () => renderTable(applyDateFilter(currentSmsData), currentTab));
+            if (dateToEl) dateToEl.addEventListener('change', () => renderTable(applyDateFilter(currentSmsData), currentTab));
+            if (btnClearDates) {
+                btnClearDates.addEventListener('click', () => {
+                    if (dateFromEl) dateFromEl.value = '';
+                    if (dateToEl) dateToEl.value = '';
+                    renderTable(applyDateFilter(currentSmsData), currentTab);
+                });
+            }
 
             btnSent.addEventListener('click', function() {
                 if (currentTab === 'sent') return;

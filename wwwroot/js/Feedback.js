@@ -588,9 +588,19 @@ function openDetail(id) {
       .then(r => r.ok ? r.json() : [])
       .then(related => {
         if (related && related.length > 0) {
+          const reasonSummary = related
+            .map(r => r.matchReason)
+            .filter(Boolean)
+            .filter((v, i, a) => a.indexOf(v) === i)
+            .slice(0, 2)
+            .join(" | ");
+          const reasonHtml = reasonSummary
+            ? `<div style="margin-top: 4px; font-size: 12px; color: #b45309;">Matched by: <strong>${reasonSummary}</strong></div>`
+            : "";
           alertContainer.innerHTML = `
             <div style="margin: 15px 32px 0 32px; padding: 12px 16px; background-color: #fffbeb; border: 1px solid #fcd34d; border-radius: 8px; color: #92400e; font-size: 13px;">
-              <strong>&#9888; Potential Related Incident:</strong> There are ${related.length} other report(s) for <strong>${activeMsg.flaggedPlace}</strong> near this time.
+              <strong>&#9888; Potential Related Incident:</strong> Found <strong>${related.length}</strong> related report(s) near this time.
+              ${reasonHtml}
               <div style="margin-top: 8px;">
                 <button onclick="openGroupReview(${activeMsg.id})" style="padding: 6px 14px; background: #f59e0b; border: none; border-radius: 6px; cursor: pointer; color: white; font-weight: 600; font-size: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.1);">Review as a Group</button>
               </div>

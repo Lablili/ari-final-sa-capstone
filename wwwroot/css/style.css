@@ -1638,6 +1638,7 @@ select.field-input {
 
   .date-indicator {
     font-size: 0.8rem !important;
+    margin-left: auto !important;
   }
 
   /* Stats Cards Grid */
@@ -4297,9 +4298,13 @@ select.form-input-styled {
   }
 
   .blotter-header-actions .blotter-export-btn {
-    width: 100% !important;
-    padding: 10px 12px !important;
-    font-size: 0.82rem !important;
+    width: auto !important;
+    min-height: 32px !important;
+    padding: 6px 12px !important;
+    font-size: 0.78rem !important;
+    justify-self: end !important;
+    margin-left: auto !important;
+    white-space: nowrap !important;
   }
 
   /* Blotter Create & Edit Form Mobile Polish */
@@ -4485,6 +4490,167 @@ select.form-input-styled {
   }
   .blotter-modal-topbar-actions .modal-close {
     margin-left: auto !important;
+  }
+}
+
+/* ==================== CONSISTENT DATE ALIGNMENT & COMPACT RIGHT-ALIGNED EXPORTS ==================== */
+.topbar-meta .date-indicator {
+  margin-left: auto !important;
+}
+
+#btnExportCSV,
+#exportLogBtn,
+#btnExportReport,
+.blotter-export-btn {
+  width: auto !important;
+  min-height: 32px !important;
+  height: auto !important;
+  padding: 6px 12px !important;
+  font-size: 0.78rem !important;
+  line-height: 1.2 !important;
+  margin-left: auto !important;
+  align-self: flex-end !important;
+  justify-self: end !important;
+  white-space: nowrap !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+}
+
+.export-cards-grid > .panel {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.export-cards-grid > .panel > a.btn-primary,
+.export-cards-grid > .panel > a.btn-outline {
+  width: auto !important;
+  min-height: 32px !important;
+  padding: 6px 14px !important;
+  font-size: 0.8rem !important;
+  align-self: flex-end !important;
+  margin-left: auto !important;
+  margin-top: auto !important;
+}
+
+@media (max-width: 1024px) {
+  .topbar-meta {
+    width: 100% !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+  }
+
+  .topbar-meta .date-indicator {
+    margin-left: auto !important;
+  }
+
+  .log-actions {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+
+  .log-actions .search-wrapper {
+    width: 100% !important;
+  }
+}
+
+/* ==================== ENHANCED SMS LOG DATE RANGE BOXES ==================== */
+.sms-date-range {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.sms-date-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 0;
+}
+
+.sms-date-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+  line-height: 1;
+}
+
+.sms-date-input {
+  box-sizing: border-box !important;
+  width: 100%;
+  min-width: 132px;
+  height: 36px;
+  padding: 6px 10px !important;
+  border: 1.5px solid #cbd5e1 !important;
+  border-radius: 8px !important;
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  font-size: 0.82rem !important;
+  font-weight: 500;
+  font-family: inherit;
+  -webkit-appearance: none;
+  appearance: none;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sms-date-input:focus {
+  outline: none;
+  border-color: #0f766e !important;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+}
+
+.sms-date-sep {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #94a3b8;
+  padding-bottom: 9px;
+  flex-shrink: 0;
+}
+
+.sms-toolbar-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sms-toolbar-actions #btnRetryFailed {
+  width: auto !important;
+  min-height: 32px !important;
+  padding: 6px 14px !important;
+  font-size: 0.78rem !important;
+  white-space: nowrap !important;
+}
+
+@media (max-width: 640px) {
+  .sms-date-range {
+    width: 100% !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+    gap: 8px !important;
+    align-items: end !important;
+  }
+
+  .sms-date-input {
+    min-width: 0 !important;
+    width: 100% !important;
+    height: 38px !important;
+    padding: 6px 8px !important;
+    font-size: 0.8rem !important;
+  }
+
+  .sms-toolbar-actions {
+    width: 100% !important;
+    justify-content: flex-end !important;
   }
 }
 
