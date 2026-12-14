@@ -1397,7 +1397,7 @@ select.field-input {
    Off-canvas drawer navigation, horizontal table swiping, and flexible containers.
    ========================================================================== */
 @media (max-width: 1024px) {
-  /* Mobile Header Bar at top */
+  /* Mobile Header Bar fixed permanently at top on all pages */
   .mobile-nav-header {
     display: flex !important;
     align-items: center !important;
@@ -1407,9 +1407,12 @@ select.field-input {
     color: #ffffff !important;
     padding: 0 16px !important;
     border-bottom: 1px solid #1e293b !important;
-    position: sticky !important;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.25) !important;
+    position: fixed !important;
     top: 0 !important;
-    z-index: 1000 !important;
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 950 !important;
     width: 100% !important;
     box-sizing: border-box !important;
   }
@@ -1551,8 +1554,9 @@ select.field-input {
     flex-direction: column !important;
     height: auto !important;
     min-height: 100vh !important;
-    overflow-x: hidden !important;
+    overflow-x: clip !important;
     width: 100% !important;
+    padding-top: 56px !important;
   }
 
   .main-content {
@@ -1754,17 +1758,21 @@ select.field-input {
     grid-column: span 2 !important;
   }
 
-  /* Admin Chat Widget on CP */
+  /* Admin Chat Widget on CP (managed in _AdminChatWidget.cshtml using left/right anchoring) */
   .admin-chat-widget {
-    width: calc(100vw - 20px) !important;
+    left: 10px !important;
     right: 10px !important;
     bottom: 10px !important;
-    max-height: 70vh !important;
+    width: auto !important;
+    max-height: 62dvh !important;
   }
 
   .admin-chat-widget.collapsed {
+    left: auto !important;
+    right: 12px !important;
+    bottom: 12px !important;
     width: auto !important;
-    max-width: 220px !important;
+    max-width: calc(100% - 24px) !important;
   }
 
   /* Blotter Modal Document Preview on Mobile */
@@ -3281,12 +3289,16 @@ select.form-input-styled {
     page-break-inside: avoid;
   }
 
-  /* Blotter print specific styles (8.5" x 13") */
+  /* Blotter print specific styles (Letter 8.5" x 11", zero browser header/footer) */
   header,
   footer,
   .stat-row,
   .filters-search-panel,
   .database-container,
+  .admin-chat-widget,
+  .mobile-nav-header,
+  .mobile-sidebar-backdrop,
+  .mobile-hscroll-bar,
   .modal:not(.blotterOverlay-modal) {
     display: none !important;
   }
@@ -3343,19 +3355,20 @@ select.form-input-styled {
   }
 
   .blotter {
-    padding: 0 !important;
+    padding: 0.6in 0.65in !important;
     margin: 0 !important;
     background: #ffffff !important;
     color: #000000 !important;
     display: flex !important;
     flex-direction: column !important;
-    min-height: 10.5in !important;
+    width: 100% !important;
+    min-height: 10.9in !important;
     box-sizing: border-box !important;
   }
 
   @page {
-    size: A4;
-    margin: 0.5in 0.4in;
+    size: letter portrait;
+    margin: 0;
   }
 
   .blotter-gov {
@@ -3445,16 +3458,16 @@ select.form-input-styled {
   }
 
   .narrative {
-    border: 1px solid #000000 !important;
-    border-radius: 4px !important;
-    padding: 8px 10px !important;
-    font-size: 12px !important;
-    line-height: 1.4 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 4px 0 !important;
+    font-size: 12.5px !important;
+    line-height: 1.5 !important;
     color: #000000 !important;
     min-height: 70px !important;
-    max-height: 110px !important;
-    overflow: hidden !important;
-    margin-bottom: 6px !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin-bottom: 12px !important;
     background: #ffffff !important;
     word-wrap: break-word;
   }
@@ -3894,6 +3907,585 @@ select.form-input-styled {
 /* Custom Settings formatting inside panel */
 .test-sms-subpanel .field-group {
   margin-bottom: 12px;
+}
+
+/* ==========================================================================
+   ENHANCED MOBILE (CP) & TABLET RESPONSIVE POLISH (768px and below)
+   - Horizontal swipeable dashboard KPI / stat boxes
+   - Zero horizontal viewport clipping (fixes iOS / Messenger WebView)
+   - Clean touch-friendly cards, filter bars, tabs, and scrollable tables
+   - Strictly preserves Desktop (>= 1025px) layout untouched
+   ========================================================================== */
+@media (max-width: 1024px) {
+  html,
+  body {
+    max-width: 100% !important;
+    overflow-x: clip !important;
+  }
+
+  .table-scroll-container {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Horizontal sideways scrolling for multi-box dashboard KPIs & summary cards */
+  .stats-grid,
+  .stat-row,
+  .top-metrics-grid,
+  .sms-ops-cards-grid {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-x: contain !important;
+    scroll-snap-type: none !important;
+    gap: 12px !important;
+    padding: 2px 2px 10px 2px !important;
+    margin-bottom: 14px !important;
+    scrollbar-width: thin !important;
+    scrollbar-color: #94a3b8 #e2e8f0 !important;
+  }
+
+  .stats-grid::-webkit-scrollbar,
+  .stat-row::-webkit-scrollbar,
+  .top-metrics-grid::-webkit-scrollbar,
+  .sms-ops-cards-grid::-webkit-scrollbar {
+    height: 6px;
+  }
+  .stats-grid::-webkit-scrollbar-track,
+  .stat-row::-webkit-scrollbar-track,
+  .top-metrics-grid::-webkit-scrollbar-track,
+  .sms-ops-cards-grid::-webkit-scrollbar-track {
+    background: #e2e8f0;
+    border-radius: 999px;
+  }
+  .stats-grid::-webkit-scrollbar-thumb,
+  .stat-row::-webkit-scrollbar-thumb,
+  .top-metrics-grid::-webkit-scrollbar-thumb,
+  .sms-ops-cards-grid::-webkit-scrollbar-thumb {
+    background: #94a3b8;
+    border-radius: 999px;
+  }
+
+  /* Eliminate 2D diagonal scroll wobble on mobile tables & add crisp visible scrollbar */
+  .database-container {
+    max-height: none !important;
+    overflow-y: visible !important;
+  }
+
+  .database-container:has(.table-scroll-container) {
+    overflow-x: hidden !important;
+  }
+
+  .database-container:not(:has(.table-scroll-container)),
+  .table-scroll-container,
+  .table-responsive {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-x: contain !important;
+    touch-action: pan-x pan-y !important;
+    scrollbar-width: thin !important;
+    scrollbar-color: #64748b #e2e8f0 !important;
+  }
+
+  .table-scroll-container::-webkit-scrollbar,
+  .table-responsive::-webkit-scrollbar {
+    height: 8px;
+    -webkit-appearance: none;
+  }
+  .table-scroll-container::-webkit-scrollbar-track,
+  .table-responsive::-webkit-scrollbar-track {
+    background: #e2e8f0;
+    border-radius: 999px;
+  }
+  .table-scroll-container::-webkit-scrollbar-thumb,
+  .table-responsive::-webkit-scrollbar-thumb {
+    background: #64748b;
+    border-radius: 999px;
+    border: 1px solid #e2e8f0;
+  }
+
+  /* Always-visible iOS-safe horizontal scroll indicator bar */
+  .mobile-hscroll-bar {
+    width: 100%;
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    margin-top: 8px;
+    position: relative;
+    overflow: hidden;
+    touch-action: none;
+  }
+  .mobile-hscroll-thumb {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    min-width: 36px;
+    background: #64748b;
+    border-radius: 999px;
+    transition: background-color 0.15s ease;
+  }
+  .mobile-hscroll-bar:active .mobile-hscroll-thumb {
+    background: #1e3a8a;
+  }
+
+  .stats-grid > .stat-card,
+  .stat-row > .stat,
+  .top-metrics-grid > .metric-card {
+    flex: 0 0 68% !important;
+    min-width: 170px !important;
+    max-width: 235px !important;
+    scroll-snap-align: start !important;
+    box-sizing: border-box !important;
+    padding: 14px 15px !important;
+    border-radius: 12px !important;
+    min-height: 0 !important;
+  }
+
+  .sms-ops-cards-grid > .panel {
+    flex: 0 0 85% !important;
+    min-width: 245px !important;
+    max-width: 310px !important;
+    scroll-snap-align: start !important;
+    box-sizing: border-box !important;
+    padding: 16px !important;
+  }
+
+  .sms-ops-cards-grid #stat-gsm-status {
+    font-size: 2.1rem !important;
+  }
+
+  /* Stack multi-column content/chart/export grids cleanly into 1 column */
+  .content-grid,
+  .export-cards-grid {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+
+  .export-cards-grid > .panel {
+    padding: 24px 16px !important;
+  }
+
+  /* Prevent text & card overflow inside Overview feeds and panels */
+  .panel,
+  .chart-card,
+  .compose-form-panel,
+  .database-container {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .panel-header {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    align-items: center !important;
+  }
+
+  .list-item {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    gap: 10px !important;
+    padding: 12px 10px !important;
+  }
+
+  .list-item > div {
+    min-width: 0 !important;
+    flex: 1 1 0% !important;
+    overflow: hidden !important;
+  }
+
+  .report-heading {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    min-width: 0 !important;
+  }
+
+  .item-title,
+  .item-meta {
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+    max-width: 100% !important;
+  }
+
+  .report-badge {
+    flex-shrink: 0 !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .main-content {
+    padding: 14px 12px 86px 12px !important;
+  }
+
+  .panel {
+    padding: 14px !important;
+    border-radius: 12px !important;
+  }
+
+  /* Swipeable horizontal chip rails for filter buttons & tabs */
+  .barangay-filters,
+  .tabs-main,
+  .tabs-header,
+  .sms-ops-tabs {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    gap: 8px !important;
+    padding-bottom: 4px !important;
+    width: 100% !important;
+    scrollbar-width: none !important;
+  }
+  .barangay-filters::-webkit-scrollbar,
+  .tabs-main::-webkit-scrollbar,
+  .tabs-header::-webkit-scrollbar,
+  .sms-ops-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .barangay-filters .filter-button,
+  .tabs-main .tab-button,
+  .tabs-header .nav-tab,
+  .sms-ops-tabs button {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    padding: 7px 12px !important;
+    font-size: 0.8rem !important;
+  }
+
+  /* Community Reports filter bar: clean 2-column grid */
+  .feedback-filter-bar {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+    align-items: end !important;
+  }
+
+  .feedback-filter-bar > div {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 4px !important;
+    margin-left: 0 !important;
+    min-width: 0 !important;
+  }
+
+  .feedback-filter-bar #btnClear,
+  .feedback-filter-bar #nativeActionSelect {
+    width: 100% !important;
+    height: 38px !important;
+    justify-content: center !important;
+  }
+
+  /* SMS Operations toolbar on mobile */
+  .sms-log-toolbar {
+    width: 100% !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+
+  .sms-date-range {
+    width: 100% !important;
+    display: grid !important;
+    grid-template-columns: 1fr auto 1fr !important;
+    gap: 6px !important;
+    align-items: center !important;
+  }
+
+  .sms-date-range input[type="date"] {
+    min-width: 0 !important;
+    width: 100% !important;
+    padding: 6px 6px !important;
+    font-size: 0.78rem !important;
+  }
+
+  /* Announcement form mobile polish */
+  .ann-category-row {
+    gap: 10px 16px !important;
+  }
+
+  .form-grid-2col {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  .compose-actions {
+    flex-direction: column-reverse !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+
+  .compose-actions .action-left-group {
+    display: none !important;
+  }
+
+  .compose-actions button {
+    width: 100% !important;
+  }
+
+  /* Announcement History detail modal rows stack cleanly */
+  #annModal strong[style*="width: 180px"] {
+    width: auto !important;
+    min-width: 110px !important;
+    font-size: 0.85rem !important;
+  }
+
+  /* Pagination clean layout on mobile */
+  .pagination {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    justify-content: space-between !important;
+    padding: 10px 12px !important;
+  }
+
+  /* Prevent mobile inputs from causing iOS Safari auto-zoom */
+  input[type="text"],
+  input[type="search"],
+  input[type="email"],
+  input[type="password"],
+  select,
+  textarea {
+    font-size: max(14px, 1em);
+  }
+
+  /* ==================== BLOTTER REPORT MOBILE CLEANUP ==================== */
+  .blotter-page-header {
+    margin-bottom: 14px !important;
+    padding: 0 0 12px 0 !important;
+  }
+
+  .blotter-header-row {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+  }
+
+  .blotter-header-row h2 {
+    font-size: 1.35rem !important;
+  }
+
+  .blotter-header-actions {
+    display: grid !important;
+    grid-template-columns: 42px 1fr !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+
+  .blotter-header-actions .blotter-create-btn {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    padding: 10px 14px !important;
+    font-size: 0.88rem !important;
+  }
+
+  .blotter-header-actions .blotter-export-btn {
+    width: 100% !important;
+    padding: 10px 12px !important;
+    font-size: 0.82rem !important;
+  }
+
+  /* Blotter Create & Edit Form Mobile Polish */
+  .blotter-edit-header {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+    margin-bottom: 16px !important;
+  }
+
+  .blotter-edit-header h2 {
+    font-size: 1.2rem !important;
+  }
+
+  .blotter-edit-header .btn-view-paper {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+
+  .blotter-form-card {
+    padding: 16px 14px !important;
+    border-radius: 12px !important;
+  }
+
+  .form-actions-bar {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    margin-top: 20px !important;
+    padding-top: 16px !important;
+  }
+
+  .form-actions-bar .btn-save-primary,
+  .form-actions-bar .btn-save-done,
+  .form-actions-bar .btn-cancel {
+    width: 100% !important;
+    justify-content: center !important;
+    text-align: center !important;
+  }
+
+  /* Blotter Paper Modal (.overlay / .blotter-modal-card) on Mobile */
+  .overlay#blotterOverlay {
+    padding: 8px !important;
+    align-items: center !important;
+  }
+
+  .blotter-modal-card {
+    width: 96vw !important;
+    max-width: 96vw !important;
+    max-height: 92dvh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    border-radius: 12px !important;
+  }
+
+  .blotter-modal-card .modal-head {
+    padding: 12px 14px !important;
+    flex-shrink: 0 !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+  }
+
+  .blotter-modal-card .blotter {
+    display: block !important;
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+    height: auto !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding: 14px 12px 24px 12px !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  .blotter-modal-card .blotter > * {
+    flex-shrink: 0 !important;
+  }
+
+  .blotter-modal-card .blotter-gov {
+    gap: 8px !important;
+    padding-bottom: 10px !important;
+    margin-bottom: 14px !important;
+  }
+
+  .blotter-modal-card .blotter-logo {
+    width: 52px !important;
+    height: 52px !important;
+    min-width: 52px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .blotter-modal-card .blotter-logo img {
+    width: 48px !important;
+    height: 48px !important;
+  }
+
+  .blotter-modal-card .blotter-gov > div:nth-child(2) {
+    padding: 0 4px !important;
+    min-width: 0 !important;
+  }
+
+  .blotter-modal-card .blotter-gov > div:nth-child(2) div {
+    font-size: 11px !important;
+    line-height: 1.25 !important;
+  }
+
+  .blotter-modal-card .blotter-meta-grid {
+    grid-template-columns: 88px 12px 1fr !important;
+    font-size: 12.5px !important;
+    row-gap: 6px !important;
+  }
+
+  .blotter-modal-card .occurrence-grid {
+    grid-template-columns: 1fr !important;
+    gap: 6px !important;
+    font-size: 12.5px !important;
+    text-align: left !important;
+  }
+
+  .blotter-modal-card .narrative {
+    display: block !important;
+    height: auto !important;
+    max-height: none !important;
+    font-size: 12.5px !important;
+    min-height: 120px !important;
+    margin-bottom: 24px !important;
+    text-align: left !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .blotter-modal-card .sig-grid {
+    position: relative !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 14px !important;
+    margin-top: 24px !important;
+    padding-top: 12px !important;
+    font-size: 12px !important;
+  }
+
+  .blotter-modal-card .sig-grid div[style*="min-width: 150px"] {
+    min-width: 0 !important;
+  }
+
+  .blotter-modal-card .modal-foot {
+    flex-shrink: 0 !important;
+    flex-wrap: wrap !important;
+    justify-content: stretch !important;
+    gap: 8px !important;
+    padding: 10px 12px !important;
+    border-top: 1px solid #e2e8f0 !important;
+    background: #f8fafc !important;
+  }
+
+  .blotter-modal-card .modal-foot #blotterSaveStatusMsg,
+  .blotter-modal-card .modal-foot #feedbackBlotterSaveMsg {
+    width: 100% !important;
+    margin-right: 0 !important;
+    text-align: center !important;
+    font-size: 12px !important;
+  }
+
+  .blotter-modal-card .modal-foot button {
+    flex: 1 1 calc(50% - 4px) !important;
+    min-height: 40px !important;
+    border-radius: 8px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    padding: 9px 10px !important;
+    font-size: 12.5px !important;
+  }
+
+  .blotter-modal-card .modal-foot #btnSaveBlotterDone,
+  .blotter-modal-card .modal-foot #btnSaveBlotterDoneFeedback {
+    flex: 1 1 100% !important;
+  }
+
+  /* All Blotter Reports modal header actions on mobile */
+  .blotter-modal-topbar-actions {
+    width: 100% !important;
+    justify-content: flex-start !important;
+  }
+  .blotter-modal-topbar-actions .modal-close {
+    margin-left: auto !important;
+  }
 }
 
 /*# sourceMappingURL=style.css.map */

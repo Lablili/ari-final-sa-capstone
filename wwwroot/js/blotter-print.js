@@ -35,7 +35,7 @@
     html += '.narrative{margin-top:12px;border:1px solid #111;padding:12px;min-height:140px;font-size:17px;line-height:1.5;background:#fff}';
     html += '.signature{display:flex;justify-content:space-between;margin-top:26px;gap:10px}';
     html += '.sig-line{flex:1;text-align:center;border-top:1px solid #000;padding-top:8px;font-size:16px}';
-    html += '@media print{body{color-adjust:exact}.page{margin:0;padding:12mm;width:auto}.narrative{min-height:120px}@page{size:portrait}}';
+    html += '@media print{body{color-adjust:exact}.page{margin:0;padding:0.6in 0.65in;width:auto}.narrative{min-height:120px}@page{size:letter portrait;margin:0}}';
     html += '</style>';
     html += '</head>';
     html += '<body>';

@@ -27,6 +27,18 @@ namespace ari_final_sa_capstone.Services
         private SerialPort _serialPort;
         private bool _isMockMode = true;
 
+        // Ensures only one SMS is sent at a time — prevents overlapping sends
+        private readonly SemaphoreSlim _sendLock = new SemaphoreSlim(1, 1);
+
+        // Resolves when the Arduino replies SENT: or FAILED: for the current outbound SMS
+        private TaskCompletionSource<bool> _pendingSmsTcs = null;
+        private string _pendingSmsPhone = null;
+
+        // Resolves when the Arduino replies BALANCE: or BALANCE_ERR: for USSD/Carrier balance check
+        private TaskCompletionSource<string> _pendingBalanceTcs = null;
+        private bool _freshBalanceCheck = false;
+        private string _lastBalanceSender = "";
+
         public SmsBackgroundWorker(
             ILogger<SmsBackgroundWorker> logger,
             IServiceProvider serviceProvider,
@@ -102,6 +114,26 @@ namespace ari_final_sa_capstone.Services
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
             _logger.LogInformation("SMS Background Worker started.");
+
+            // On startup: mark any records stuck in SENDING (from a previous crash/restart)
+            // as FAILED so they don't get retried or sit stuck forever.
+            using (var scope = _serviceProvider.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+                var stuckLogs = await db.SMSLogs
+                    .Where(s => s.Status == "SENDING")
+                    .ToListAsync();
+                if (stuckLogs.Any())
+                {
+                    foreach (var log in stuckLogs)
+                    {
+                        log.Status = "FAILED";
+                        await SyncFeedbackReplyStatusAsync(db, log, "FAILED");
+                    }
+                    await db.SaveChangesAsync();
+                    _logger.LogWarning($"[STARTUP] Marked {stuckLogs.Count} stuck SENDING record(s) as FAILED.");
+                }
+            }
 
             // Loop to handle outbound queue and attempt reconnects if needed
             while (!stoppingToken.IsCancellationRequested)
@@ -195,12 +227,35 @@ namespace ari_final_sa_capstone.Services
                         string phone = indata.Substring(5).Trim();
                         await UpdateSmsStatusAsync(phone, "DELIVERED");
                         _logger.LogInformation($"[SMS GATEWAY] Confirmed DELIVERED to {phone}");
+                        // Unblock SendSmsViaArduinoAsync
+                        if (_pendingSmsTcs != null && _pendingSmsPhone == phone)
+                            _pendingSmsTcs.TrySetResult(true);
                     }
                     else if (indata.StartsWith("FAILED:"))
                     {
                         string phone = indata.Substring(7).Trim();
-                        await UpdateSmsStatusAsync(phone, "FAILED");
-                        _logger.LogWarning($"[SMS GATEWAY] FAILED to send to {phone}");
+                        _logger.LogWarning($"[SMS GATEWAY] Arduino reported FAILED for {phone}");
+                        // Only resolve the TCS here — ProcessSmsQueueAsync handles the DB retry update.
+                        // Calling UpdateSmsStatusAsync here too would double-increment RetryCount.
+                        if (_pendingSmsTcs != null && _pendingSmsPhone == phone)
+                            _pendingSmsTcs.TrySetResult(false);
+                    }
+                    else if (indata.StartsWith("BALANCE:"))
+                    {
+                        string balanceMsg = indata.Substring(8).Trim();
+                        if (!string.IsNullOrWhiteSpace(balanceMsg))
+                        {
+                            HardwareMonitor.SimBalanceText = balanceMsg;
+                            HardwareMonitor.LastBalanceCheckedAt = DateTime.Now;
+                            _logger.LogInformation($"[SMS GATEWAY] USSD Balance Reply: {balanceMsg}");
+                        }
+                        _pendingBalanceTcs?.TrySetResult(balanceMsg);
+                    }
+                    else if (indata.StartsWith("BALANCE_ERR:"))
+                    {
+                        string errMsg = indata.Substring(12).Trim();
+                        _logger.LogWarning($"[SMS GATEWAY] USSD Balance Error: {errMsg}");
+                        _pendingBalanceTcs?.TrySetResult("ERR:" + errMsg);
                     }
                     else if (!string.IsNullOrWhiteSpace(indata))
                     {
@@ -215,6 +270,28 @@ namespace ari_final_sa_capstone.Services
             }
         }
 
+        private static bool TryParseReplyId(string messageType, out int replyId)
+        {
+            replyId = 0;
+            if (string.IsNullOrWhiteSpace(messageType) || !messageType.StartsWith("Reply #", StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+            return int.TryParse(messageType.Substring(7).Trim(), out replyId);
+        }
+
+        private async Task SyncFeedbackReplyStatusAsync(ApplicationDbContext db, SMSLog log, string newStatus)
+        {
+            if (TryParseReplyId(log.MessageType, out int replyId))
+            {
+                var reply = await db.FeedbackReplies.FindAsync(replyId);
+                if (reply != null)
+                {
+                    reply.Status = newStatus;
+                }
+            }
+        }
+
         private async Task UpdateSmsStatusAsync(string phoneNumber, string newStatus)
         {
             try
@@ -223,8 +300,9 @@ namespace ari_final_sa_capstone.Services
                 var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
                 
                 // Find the most recent SENDING record for this phone
+                string cleanPhone = phoneNumber.Replace(" ", "").Replace("-", "").Trim();
                 var log = await db.SMSLogs
-                    .Where(s => s.PhoneNumber == phoneNumber && s.Status == "SENDING")
+                    .Where(s => (s.PhoneNumber == phoneNumber || s.PhoneNumber.Replace(" ", "").Replace("-", "") == cleanPhone) && s.Status == "SENDING")
                     .OrderByDescending(s => s.TimestampReceived)
                     .FirstOrDefaultAsync();
 
@@ -239,6 +317,8 @@ namespace ari_final_sa_capstone.Services
                     {
                         log.Status = newStatus;
                     }
+
+                    await SyncFeedbackReplyStatusAsync(db, log, log.Status);
                     await db.SaveChangesAsync();
 
                     if (log.AnnouncementId.HasValue)
@@ -253,8 +333,79 @@ namespace ari_final_sa_capstone.Services
             }
         }
 
+        private static bool IsCarrierSender(string sender)
+        {
+            if (string.IsNullOrWhiteSpace(sender)) return false;
+            string s = sender.Trim().ToUpperInvariant();
+            return s == "8080" || s == "222" || s == "214" || s == "8888"
+                || s.Contains("GLOBE") || s.Contains("SMART") || s.Contains("TNT") || s == "TM";
+        }
+
+        private static bool IsCarrierPromoAd(string messageText)
+        {
+            string m = (messageText ?? "").ToLowerInvariant();
+            bool looksLikeAd = m.Contains("load via smart app") || m.Contains("for today only")
+                || m.Contains("download the") || m.Contains("gigavideo") || m.Contains("exclusive offer")
+                || m.Contains("claim your") || m.Contains("get up to");
+            bool hasActualBalance = m.Contains("balance") || m.Contains("bal:") || m.Contains("load bal")
+                || m.Contains("remaining") || m.Contains("php") || m.Contains("p0.") || m.Contains("p1")
+                || m.Contains("p2") || m.Contains("p3") || m.Contains("p4") || m.Contains("p5")
+                || m.Contains("p6") || m.Contains("p7") || m.Contains("p8") || m.Contains("p9");
+            return looksLikeAd && !hasActualBalance;
+        }
+
+        private static bool IsCarrierBalanceMessage(string sender, string messageText)
+        {
+            if (!IsCarrierSender(sender)) return false;
+
+            string m = (messageText ?? "").ToLowerInvariant();
+            return m.Contains("bal") || m.Contains("load") || m.Contains("promo")
+                || m.Contains("valid") || m.Contains("expir") || m.Contains("unli")
+                || m.Contains("php") || m.Contains("credit") || m.Contains("text")
+                || m.Contains("smart") || m.Contains("globe") || m.Contains("remaining");
+        }
+
         private async Task ProcessIncomingMessageAsync(string phoneNumber, string messageText)
         {
+            // Intercept carrier SMS (balance replies AND carrier promo ads) so they never create fake Blotter Reports
+            if (IsCarrierSender(phoneNumber))
+            {
+                if (IsCarrierPromoAd(messageText))
+                {
+                    _logger.LogInformation($"[SMS GATEWAY] Ignored carrier promo ad from {phoneNumber}: {messageText}");
+                    return;
+                }
+
+                if (IsCarrierBalanceMessage(phoneNumber, messageText))
+                {
+                    string part = (messageText ?? "").Trim();
+                    bool isMultipartContinuation = !_freshBalanceCheck
+                        && HardwareMonitor.LastBalanceCheckedAt.HasValue
+                        && (DateTime.Now - HardwareMonitor.LastBalanceCheckedAt.Value).TotalSeconds <= 12
+                        && string.Equals(_lastBalanceSender, phoneNumber.Trim(), StringComparison.OrdinalIgnoreCase)
+                        && !string.IsNullOrWhiteSpace(HardwareMonitor.SimBalanceText)
+                        && !HardwareMonitor.SimBalanceText.Contains(part);
+
+                    string combined = isMultipartContinuation
+                        ? (HardwareMonitor.SimBalanceText + " " + part).Trim()
+                        : part;
+
+                    if (combined.Length > 400) combined = combined.Substring(0, 400) + "...";
+
+                    _freshBalanceCheck = false;
+                    _lastBalanceSender = phoneNumber.Trim();
+                    HardwareMonitor.SimBalanceText = combined;
+                    HardwareMonitor.LastBalanceCheckedAt = DateTime.Now;
+                    _logger.LogInformation($"[SMS GATEWAY] Captured Carrier Balance SMS from {phoneNumber}: {combined}");
+                    _pendingBalanceTcs?.TrySetResult(combined);
+                    return;
+                }
+
+                // Other carrier service alerts — log without creating a Blotter Report
+                _logger.LogInformation($"[SMS GATEWAY] Ignored non-balance carrier SMS from {phoneNumber}: {messageText}");
+                return;
+            }
+
             using var scope = _serviceProvider.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
@@ -437,6 +588,14 @@ namespace ari_final_sa_capstone.Services
                             textToSend = announcement.Message;
                         }
                     }
+                    else if (TryParseReplyId(log.MessageType, out int replyId))
+                    {
+                        var reply = await db.FeedbackReplies.FindAsync(replyId);
+                        if (reply != null && !string.IsNullOrEmpty(reply.ReplyMessage))
+                        {
+                            textToSend = reply.ReplyMessage;
+                        }
+                    }
 
                     // Prefix with "BANTAY DAGAT: " to act as a Sender ID workaround
                     if (!textToSend.StartsWith("BANTAY DAGAT:", StringComparison.OrdinalIgnoreCase))
@@ -444,9 +603,15 @@ namespace ari_final_sa_capstone.Services
                         textToSend = $"BANTAY DAGAT: {textToSend}";
                     }
 
+                    if (textToSend.Length > 160)
+                    {
+                        textToSend = textToSend.Substring(0, 160);
+                    }
+
                     // Fix: Set status to SENDING *before* we block, so DataReceived can find it!
                     log.Status = "SENDING";
                     log.TimestampReceived = DateTime.Now;
+                    await SyncFeedbackReplyStatusAsync(db, log, "SENDING");
                     await db.SaveChangesAsync();
 
                     if (log.AnnouncementId.HasValue)
@@ -459,10 +624,23 @@ namespace ari_final_sa_capstone.Services
                     if (!success)
                     {
                         log.RetryCount++;
-                        if (log.RetryCount >= 3) log.Status = "FAILED";
-                        else log.Status = "PENDING";
+                        // Prevent duplicate spamming to recipient phones: mark FAILED instead of immediate loop
+                        log.Status = "FAILED";
+                        await SyncFeedbackReplyStatusAsync(db, log, "FAILED");
                         await db.SaveChangesAsync();
                         
+                        if (log.AnnouncementId.HasValue)
+                        {
+                            await BroadcastProgressAsync(db, log.AnnouncementId.Value);
+                        }
+                    }
+                    else if (_isMockMode)
+                    {
+                        // In Mock Mode there is no Arduino SerialPort_DataReceived "SENT:" callback, so finalize here
+                        log.Status = "DELIVERED";
+                        await SyncFeedbackReplyStatusAsync(db, log, "DELIVERED");
+                        await db.SaveChangesAsync();
+
                         if (log.AnnouncementId.HasValue)
                         {
                             await BroadcastProgressAsync(db, log.AnnouncementId.Value);
@@ -473,8 +651,8 @@ namespace ari_final_sa_capstone.Services
                 {
                     _logger.LogError(ex, $"Error sending SMS to {log.PhoneNumber}");
                     log.RetryCount++;
-                    if (log.RetryCount >= 3) log.Status = "FAILED";
-                    else log.Status = "PENDING";
+                    log.Status = "FAILED";
+                    await SyncFeedbackReplyStatusAsync(db, log, "FAILED");
                     await db.SaveChangesAsync();
                 }
             }
@@ -489,6 +667,8 @@ namespace ari_final_sa_capstone.Services
                 return true; 
             }
 
+            // Prevent two SMS commands from being sent at the same time
+            await _sendLock.WaitAsync();
             try
             {
                 // Sanitize phone number (remove spaces and dashes)
@@ -500,7 +680,11 @@ namespace ari_final_sa_capstone.Services
                 // Send command to Arduino using the COMMA syntax!
                 string exactCommand = $"SEND,{safePhone},{encodedMessage}\n";
                 _logger.LogInformation($"[SMS GATEWAY] Sending exactly: {exactCommand.Trim()}");
-                
+
+                // Set up a TCS so SerialPort_DataReceived can signal us when done
+                _pendingSmsTcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+                _pendingSmsPhone = safePhone;
+
                 // CRITICAL FIX: The Arduino UNO only has a 64-byte hardware serial buffer.
                 // If we blast a 160-character string at once, it will overflow and truncate the message!
                 // We must trickle-feed the string slowly so the Arduino has time to process it.
@@ -509,17 +693,110 @@ namespace ari_final_sa_capstone.Services
                     _serialPort.Write(c.ToString());
                     await Task.Delay(10); // 10ms per char = ~1.5 seconds for a full SMS
                 }
-                
-                // Wait 20 seconds for the Arduino/SIM900 to finish texting over the 2G network!
-                // Using Task.Delay instead of Thread.Sleep so we don't block the worker thread completely
-                await Task.Delay(20000);
-                
-                return true;
+
+                // Wait for SENT:/FAILED: from the Arduino (65s timeout matches the Arduino's 60s window)
+                var completed = await Task.WhenAny(_pendingSmsTcs.Task, Task.Delay(65000));
+
+                if (completed == _pendingSmsTcs.Task)
+                {
+                    return await _pendingSmsTcs.Task; // true = SENT, false = FAILED
+                }
+                else
+                {
+                    _logger.LogWarning($"[SMS GATEWAY] Timeout waiting for Arduino confirmation for {safePhone}");
+                    return false;
+                }
             }
             catch (Exception ex)
             {
                 _logger.LogError($"Failed to write to serial port: {ex.Message}");
                 return false;
+            }
+            finally
+            {
+                _pendingSmsTcs = null;
+                _pendingSmsPhone = null;
+                _sendLock.Release();
+            }
+        }
+
+        // ==========================================
+        // 3. SIM BALANCE / PROMO QUERY (AT+CUSD OR CARRIER SMS)
+        // ==========================================
+        public async Task<(bool Success, string Message)> CheckSimBalanceAsync(string method, string codeOrTarget)
+        {
+            if (_isMockMode || _serialPort == null || !_serialPort.IsOpen)
+            {
+                string offlineMsg = "Gateway Offline (Mock Mode) — Connect Arduino/SIM900 or check via GlobeOne / Smart App.";
+                HardwareMonitor.SimBalanceText = offlineMsg;
+                HardwareMonitor.LastBalanceCheckedAt = DateTime.Now;
+                return (false, offlineMsg);
+            }
+
+            HardwareMonitor.IsCheckingBalance = true;
+            await _sendLock.WaitAsync();
+            try
+            {
+                _freshBalanceCheck = true;
+                _pendingBalanceTcs = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+                if (string.Equals(method, "sms", StringComparison.OrdinalIgnoreCase))
+                {
+                    // Send standard carrier SMS balance inquiry (e.g., BAL -> 222 for Globe/TM, ?1515 -> 214 for Smart/TNT)
+                    string target = codeOrTarget == "smart_sms" ? "214" : "222";
+                    string body = codeOrTarget == "smart_sms" ? "?1515" : "BAL";
+                    string cmd = $"SEND,{target},{body}\n";
+                    _logger.LogInformation($"[SMS GATEWAY] Sending carrier balance SMS inquiry: {cmd.Trim()}");
+                    foreach (char c in cmd)
+                    {
+                        _serialPort.Write(c.ToString());
+                        await Task.Delay(10);
+                    }
+                    // Wait up to 25 seconds for carrier SMS reply from 222/8080/214
+                    var completed = await Task.WhenAny(_pendingBalanceTcs.Task, Task.Delay(25000));
+                    if (completed == _pendingBalanceTcs.Task)
+                    {
+                        // Allow 2.5s for any Part 2 of a multi-part carrier SMS to arrive and append
+                        await Task.Delay(2500);
+                        return (true, HardwareMonitor.SimBalanceText);
+                    }
+                    return (false, "Inquiry sent to carrier (" + target + "). Reply may arrive shortly — refresh in a moment or check GlobeOne / Smart App.");
+                }
+                else
+                {
+                    // USSD AT+CUSD inquiry (e.g., *143# for Globe/TM, *123# for Smart/TNT)
+                    string ussd = string.IsNullOrWhiteSpace(codeOrTarget) ? "*143#" : codeOrTarget.Trim();
+                    string cmd = $"CHECKBAL,{ussd}\n";
+                    _logger.LogInformation($"[SMS GATEWAY] Sending USSD balance command: {cmd.Trim()}");
+                    foreach (char c in cmd)
+                    {
+                        _serialPort.Write(c.ToString());
+                        await Task.Delay(10);
+                    }
+
+                    var completed = await Task.WhenAny(_pendingBalanceTcs.Task, Task.Delay(18000));
+                    if (completed == _pendingBalanceTcs.Task)
+                    {
+                        string reply = await _pendingBalanceTcs.Task;
+                        if (reply.StartsWith("ERR:"))
+                        {
+                            return (false, reply.Substring(4));
+                        }
+                        return (true, reply);
+                    }
+                    return (false, "No USSD response (ensure updated Arduino sketch is uploaded, or try SMS Balance Inquiry / GlobeOne / Smart App).");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error during SIM balance check");
+                return (false, $"Balance check failed: {ex.Message}");
+            }
+            finally
+            {
+                _pendingBalanceTcs = null;
+                HardwareMonitor.IsCheckingBalance = false;
+                _sendLock.Release();
             }
         }
 

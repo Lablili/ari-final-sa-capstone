@@ -17,7 +17,8 @@ builder.Services.AddControllersWithViews(options =>
 });
 builder.Services.AddSession(); // Session for UI-only fake auth
 builder.Services.AddSignalR();
-builder.Services.AddHostedService<SmsBackgroundWorker>();
+builder.Services.AddSingleton<SmsBackgroundWorker>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<SmsBackgroundWorker>());
 
 // Register Hosted Services
 builder.Services.AddHostedService<ari_final_sa_capstone.Services.AdminChatArchiverService>();

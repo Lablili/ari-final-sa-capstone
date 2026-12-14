@@ -364,27 +364,43 @@ namespace ari_final_sa_capstone.Controllers
                 return NotFound("Report not found.");
             }
 
+            if (string.IsNullOrWhiteSpace(report.ContactNumber))
+            {
+                return BadRequest("Report has no recipient contact number.");
+            }
+
             var adminName = User.Identity?.Name ?? "Admin";
+
+            // Sanitize newlines and cap at 160 chars so the SIM900 GSM module accepts it
+            string formattedMessage = dto.Message.Replace("\r", " ").Replace("\n", " ").Trim();
+            if (formattedMessage.Length > 160)
+            {
+                formattedMessage = formattedMessage.Substring(0, 160);
+            }
+
+            string cleanPhone = report.ContactNumber.Replace(" ", "").Replace("-", "").Trim();
 
             var reply = new FeedbackReply
             {
                 FeedbackId = id,
                 RecipientContact = report.ContactNumber,
-                ReplyMessage = dto.Message.Trim(),
+                ReplyMessage = formattedMessage,
                 SentByAdmin = adminName,
                 SentAt = DateTime.Now,
-                Status = "DELIVERED"
+                Status = "PENDING"
             };
 
             _db.FeedbackReplies.Add(reply);
+            await _db.SaveChangesAsync(); // Save first to generate reply.Id
 
-            // Also log to SMSLogs for global SMS stats
+            // Queue in SMSLogs with Status = "PENDING" so SmsBackgroundWorker transmits it via Arduino/SIM900
             var smsLog = new SMSLog
             {
-                PhoneNumber = report.ContactNumber,
-                MessageType = "Reply",
-                Status = "DELIVERED",
-                TimestampSent = DateTime.Now
+                PhoneNumber = cleanPhone,
+                MessageType = $"Reply #{reply.Id}",
+                Status = "PENDING",
+                TimestampSent = DateTime.Now,
+                RetryCount = 0
             };
             _db.SMSLogs.Add(smsLog);
 

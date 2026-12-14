@@ -65,7 +65,7 @@ namespace ari_final_sa_capstone.Controllers
                 }
                 if (result.IsLockedOut)
                 {
-                    ModelState.AddModelError(string.Empty, "Your account has been locked due to too many failed login attempts. Please try again in 5 minutes.");
+                    ViewData["IsLockedOut"] = true;
                     return View(model);
                 }
             }

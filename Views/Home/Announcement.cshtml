@@ -52,7 +52,7 @@
                 <div class="form-grid-2col">
                     <div class="form-span-full">
                         <label class="form-label-with-icon" style="margin-bottom: 8px;">Category</label>
-                        <div style="display: flex; gap: 24px; padding: 12px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px;">
+                        <div class="ann-category-row" style="display: flex; flex-wrap: wrap; gap: 16px; padding: 12px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; align-items: center;">
                             <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 500;">
                                 <input type="radio" name="template" value="ordinance" checked style="width: 18px; height: 18px; accent-color: #2563eb;">
                                 Ordinance/Resolution
@@ -155,8 +155,8 @@
             </div>
             <div class="log-actions">
                 <div class="search-wrapper" style="display: inline-flex; align-items: center; background: white; border: 1px solid #d1d5db; border-radius: 6px; padding: 0 8px; height: 36px;">
-                    <svg fill="none" stroke="#6b7280" stroke-width="2" viewBox="0 0 24 24" width="16" height="16"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                    <input type="text" id="announcementSearch" placeholder="Search by title..." style="border: none; outline: none; padding-left: 8px; font-size: 0.9rem; width: 200px;">
+                    <svg fill="none" stroke="#6b7280" stroke-width="2" viewBox="0 0 24 24" width="16" height="16" style="flex-shrink:0;"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    <input type="text" id="announcementSearch" placeholder="Search by title..." style="border: none; outline: none; padding-left: 8px; font-size: 0.9rem; width: 200px; flex: 1; min-width: 0;">
                 </div>
                 <button class="btn-outline" id="exportLogBtn" type="button">Export CSV</button>
             </div>

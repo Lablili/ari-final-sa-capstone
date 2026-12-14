@@ -313,29 +313,58 @@ public class HomeController : Controller
         int totalToday = smsSentToday + smsFailedToday;
         
         int smsReceivedToday = await _db.FeedbackMessages.CountAsync(f => f.DateReceived == today);
+
+        var monthStart = new DateTime(today.Year, today.Month, 1);
+        int smsUsedThisMonth = await _db.SMSLogs.CountAsync(s => s.TimestampSent >= monthStart && s.Status == "DELIVERED");
         
         double successRate = totalToday == 0 ? 0 : Math.Round((double)smsSentToday / totalToday * 100, 1);
         
         ViewBag.SmsSentToday = smsSentToday;
         ViewBag.SmsFailedToday = smsFailedToday;
         ViewBag.SmsReceivedToday = smsReceivedToday;
+        ViewBag.SmsUsedThisMonth = smsUsedThisMonth;
         ViewBag.SuccessRate = successRate.ToString("0.0") + "%";
         
-        // GSM Gateway Hardware details
+        // GSM Gateway Hardware & SIM Balance details
         ViewBag.HardwareStatus = ari_final_sa_capstone.Services.HardwareMonitor.IsConnected ? "Online" : "Offline";
         ViewBag.HardwareMessage = ari_final_sa_capstone.Services.HardwareMonitor.StatusMessage;
+        ViewBag.SimBalanceText = ari_final_sa_capstone.Services.HardwareMonitor.SimBalanceText;
+        ViewBag.LastBalanceCheckedAt = ari_final_sa_capstone.Services.HardwareMonitor.LastBalanceCheckedAt?.ToString("MMM dd, yyyy hh:mm tt") ?? "Never";
         
-        var recentLogs = await (from s in _db.SMSLogs
-                                join a in _db.Announcements on s.AnnouncementId equals a.Id into aGroup
-                                from a in aGroup.DefaultIfEmpty()
-                                orderby s.TimestampSent descending
-                                select new {
-                                    Status = s.Status,
-                                    PhoneNumber = s.PhoneNumber,
-                                    Type = s.MessageType,
-                                    MessageContent = a != null ? a.Message : (s.MessageType == "Feedback" ? "User Feedback" : "-"),
-                                    Time = s.TimestampSent
-                                }).Take(20).ToListAsync();
+        var rawRecentLogs = await (from s in _db.SMSLogs
+                                   join a in _db.Announcements on s.AnnouncementId equals a.Id into aGroup
+                                   from a in aGroup.DefaultIfEmpty()
+                                   orderby s.TimestampSent descending
+                                   select new {
+                                       Status = s.Status,
+                                       PhoneNumber = s.PhoneNumber,
+                                       Type = s.MessageType,
+                                       AnnouncementMessage = a != null ? a.Message : null,
+                                       Time = s.TimestampSent
+                                   }).Take(20).ToListAsync();
+
+        var recentReplyIds = rawRecentLogs
+            .Where(x => x.Type != null && x.Type.StartsWith("Reply #"))
+            .Select(x => int.TryParse(x.Type.Substring(7).Trim(), out var id) ? id : (int?)null)
+            .Where(id => id.HasValue)
+            .Select(id => id!.Value)
+            .Distinct()
+            .ToList();
+
+        var recentReplies = await _db.FeedbackReplies
+            .Where(r => recentReplyIds.Contains(r.Id))
+            .ToDictionaryAsync(r => r.Id, r => r.ReplyMessage);
+
+        var recentLogs = rawRecentLogs.Select(x => new {
+            Status = x.Status,
+            PhoneNumber = x.PhoneNumber,
+            Type = x.Type,
+            MessageContent = x.AnnouncementMessage
+                ?? (x.Type != null && x.Type.StartsWith("Reply #") && int.TryParse(x.Type.Substring(7).Trim(), out var rId) && recentReplies.TryGetValue(rId, out var repMsg)
+                    ? repMsg
+                    : (x.Type == "Feedback" ? "User Feedback" : "-")),
+            Time = x.Time
+        }).ToList();
                                 
         ViewBag.RecentLogs = recentLogs;
 

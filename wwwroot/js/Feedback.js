@@ -1,4 +1,4 @@
-﻿// â•â•â•â• DATA â•â•â•â•
+// â•â•â•â• DATA â•â•â•â•
 let DATA = [
   {
     id: 1,
@@ -8,7 +8,7 @@ let DATA = [
     flaggedPlace: "Patao",
     time: "2026-05-25 06:14",
     status: "new",
-    subject: "Kalit nga pagka-dehado sa makina â€“ Mayday",
+    subject: "Kalit nga pagka-dehado sa makina - Mayday",
     msg: "Mayday! Nabuslot ang makina. Duol mi mga 3 nautical miles sa amihan-sidlakan sa Patao. 4 ka crew, walay kadaut. Palihug padala dayon og tabang. Ang barko naglutaw paingon sa amihanan-kasadpan.",
   },
   {
@@ -19,7 +19,7 @@ let DATA = [
     flaggedPlace: "Guiwanon",
     time: "2026-05-24 21:45",
     status: "review",
-    subject: "Hangyo og Reskyu â€“ Nag-umol ang Bangka",
+    subject: "Hangyo og Reskyu - Nag-umol ang Bangka",
     msg: "Natumba ang among bangka duol sa baybayon sa Guiwanon. 2 ka mangingisda nagkapilit sa hull. Kinahanglan og dali nga reskyu. Duol sa pulang buoy ang lokasyon.",
   },
   {
@@ -30,7 +30,7 @@ let DATA = [
     flaggedPlace: "Sulangan",
     time: "2026-05-25 08:30",
     status: "new",
-    subject: "Iligal nga pagpangisda â€“ Paggamit sa dinamita",
+    subject: "Iligal nga pagpangisda - Paggamit sa dinamita",
     msg: "Nakit-an namo ang usa ka dako nga motorized banca nga naggamit og dinamita sa daplin sa coral reef duol sa Sulangan sa alas 8:00 sa buntag. Wala kiniy marka ug nidagan paingon sa kasadpan.",
   },
   {
@@ -268,7 +268,7 @@ function renderTable() {
 
   document.getElementById("recCount").textContent = total + " records";
   document.getElementById("pgInfo").textContent = total
-    ? `Showing ${start + 1}â€“${Math.min(start + PER, total)} of ${total}`
+    ? `Showing ${start + 1}\u2013${Math.min(start + PER, total)} of ${total}`
     : "0 records";
   document.getElementById("pgNum").textContent = `Page ${page} / ${totalPages}`;
   document.getElementById("btnPrev").disabled = page === 1;
@@ -590,7 +590,7 @@ function openDetail(id) {
         if (related && related.length > 0) {
           alertContainer.innerHTML = `
             <div style="margin: 15px 32px 0 32px; padding: 12px 16px; background-color: #fffbeb; border: 1px solid #fcd34d; border-radius: 8px; color: #92400e; font-size: 13px;">
-              <strong>âš ï¸ Potential Related Incident:</strong> There are ${related.length} other report(s) for <strong>${activeMsg.flaggedPlace}</strong> near this time.
+              <strong>&#9888; Potential Related Incident:</strong> There are ${related.length} other report(s) for <strong>${activeMsg.flaggedPlace}</strong> near this time.
               <div style="margin-top: 8px;">
                 <button onclick="openGroupReview(${activeMsg.id})" style="padding: 6px 14px; background: #f59e0b; border: none; border-radius: 6px; cursor: pointer; color: white; font-weight: 600; font-size: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.1);">Review as a Group</button>
               </div>
@@ -708,6 +708,17 @@ document.addEventListener("input", (e) => {
   }
 });
 
+function getReplyStatusBadgeHtml(status) {
+  const s = (status || "DELIVERED").toUpperCase();
+  if (s === "PENDING" || s === "SENDING") {
+    return `<span style="font-size: 10px; font-weight: 600; background: #fffbeb; color: #b45309; border: 1px solid #fde68a; border-radius: 10px; padding: 1px 7px;">${s}</span>`;
+  }
+  if (s === "FAILED") {
+    return `<span style="font-size: 10px; font-weight: 600; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; border-radius: 10px; padding: 1px 7px;">FAILED</span>`;
+  }
+  return `<span style="font-size: 10px; font-weight: 600; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; border-radius: 10px; padding: 1px 7px;">${s}</span>`;
+}
+
 window.loadSmsReplies = async function (id) {
   const listEl = document.getElementById("smsHistoryList");
   const badgeEl = document.getElementById("smsHistoryCountBadge");
@@ -739,7 +750,7 @@ window.loadSmsReplies = async function (id) {
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
             <div style="display: flex; align-items: center; gap: 6px;">
               <span style="font-weight: 700; font-size: 12px; color: #1e293b;">${r.sentBy || "Admin"}</span>
-              <span style="font-size: 10px; font-weight: 600; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; border-radius: 10px; padding: 1px 7px;">SENT</span>
+              ${getReplyStatusBadgeHtml(r.status)}
             </div>
             <span style="font-size: 11px; color: #64748b;">${r.sentAt || ""}</span>
           </div>
@@ -781,12 +792,19 @@ window.submitSmsReply = async function () {
 
     if (!res.ok) throw new Error("Failed to send reply");
 
-    showToast("SMS reply sent & logged to history.");
+    showToast("SMS reply queued for GSM gateway delivery.");
     if (txt) {
       txt.value = "";
       updateSmsCharCount();
     }
-    loadSmsReplies(window.activeSmsReportId);
+    const reportId = window.activeSmsReportId;
+    loadSmsReplies(reportId);
+    // Refresh after background worker processes the queue (~6s)
+    setTimeout(() => {
+      if (window.activeSmsReportId === reportId) {
+        loadSmsReplies(reportId);
+      }
+    }, 6500);
   } catch (err) {
     console.error("Error sending SMS reply:", err);
     alert("Error sending SMS reply. Please check connection.");
@@ -890,7 +908,7 @@ window.renderGlobalSmsList = function (list) {
               ${r.recipient}
             </span>
             <span style="font-size: 11px; font-weight: 600; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; border-radius: 10px; padding: 1px 8px;">Report #${r.feedbackId}</span>
-            <span style="font-size: 11px; font-weight: 600; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; border-radius: 10px; padding: 1px 8px;">SENT</span>
+            ${getReplyStatusBadgeHtml(r.status)}
           </div>
           <div style="font-size: 12px; color: #64748b;">
             <span>By <strong>${r.sentBy || "Admin"}</strong> &bull; ${r.sentAt || ""}</span>
@@ -1169,7 +1187,7 @@ async function openBlotter(id) {
       </div>
       <div>
         <div contenteditable="true" style="margin-bottom: 35px; outline: none;">Noted by:</div>
-        <div contenteditable="true" style="font-weight: bold; text-decoration: underline; outline: none; display: inline-block; min-width: 150px;">Niven G. PestaÃ±o</div>
+        <div contenteditable="true" style="font-weight: bold; text-decoration: underline; outline: none; display: inline-block; min-width: 150px;">Niven G. Pesta&ntilde;o</div>
         <div contenteditable="true" style="font-size: 12px; color: #475569; outline: none; margin-top: 4px;">Bantay Dagat Officer</div>
       </div>
     </div>`;

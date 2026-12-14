@@ -81,7 +81,7 @@
             </div>
 
             <!-- Dropdown filter row -->
-            <div style="display: flex; align-items: center; gap: 10px; border-top: 1px solid #f1f5f9; padding-top: 12px; width: 100%; flex-wrap: wrap;">
+            <div class="feedback-filter-bar" style="display: flex; align-items: center; gap: 10px; border-top: 1px solid #f1f5f9; padding-top: 12px; width: 100%; flex-wrap: wrap;">
                 <!-- Type of Incident -->
                 <div style="display: flex; align-items: center; gap: 6px;">
                     <label for="typeFilter" style="font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap;">Type:</label>
@@ -160,6 +160,7 @@
             <div class="table-header-meta" style="padding: 14px 20px; border-bottom: 1px solid var(--border-light); font-size: 13px; font-weight: 600; color: var(--text-muted); display: flex; justify-content: space-between;">
                 <span id="recCount">0 record</span>
             </div>
+            <div class="table-scroll-container">
             <table class="fisherfolk-table">
                 <thead>
                     <tr>
@@ -174,12 +175,13 @@
                 </thead>
                 <tbody id="tbody"></tbody>
             </table>
+            </div>
             <div class="empty-state" id="emptyState" style="display:none">
                 <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
                 <p>No messages found for your selection.</p>
             </div>
             <div class="pagination">
-                <span id="pgInfo">â€”</span>
+                <span id="pgInfo">&mdash;</span>
                 <div class="pg-btns">
                     <button class="pg-btn" id="btnPrev" onclick="goPage(-1)">&#8592; previous</button>
                     <span id="pgNum" style="font-size:.75rem;font-weight:600;color:#0f172a;padding:0 6px"></span>
@@ -305,31 +307,32 @@
         <div class="modal hidden" id="allBlotterReportsModal">
             <div class="modal-overlay" onclick="closeAllBlotterReportsModal()"></div>
             <div class="modal-content" style="max-width: 960px; width: 95%; padding: 24px; border-radius: 14px;">
-                <div class="modal-header" style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 14px;">
+                <div class="modal-header blotter-modal-topbar" style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid #e2e8f0; padding-bottom: 14px;">
                     <div>
                         <h2 style="margin: 0; font-size: 1.25rem; font-weight: 700; color: #1e293b;">Blotter Reports</h2>
                     </div>
-                    <div style="display: flex; align-items: center; gap: 10px;">
+                    <div class="blotter-modal-topbar-actions" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                         <a href="@Url.Action("Create", "BlotterReport")" style="font-weight: 600; text-decoration: none; padding: 7px 14px; border-radius: 6px; background: #007a70; color: #ffffff; font-size: 13px; display: inline-flex; align-items: center; gap: 4px;">+ New Blotter</a>
-                        <a href="@Url.Action("Index", "BlotterReport")" style="font-weight: 600; text-decoration: none; padding: 6px 12px; border-radius: 6px; background: #ffffff; border: 1px solid #cbd5e1; color: #475569; font-size: 13px;">Full Page â†—</a>
+                        <a href="@Url.Action("Index", "BlotterReport")" style="font-weight: 600; text-decoration: none; padding: 6px 12px; border-radius: 6px; background: #ffffff; border: 1px solid #cbd5e1; color: #475569; font-size: 13px;">Full Page &nearr;</a>
                         <button class="modal-close" onclick="closeAllBlotterReportsModal()" type="button" aria-label="Close" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #64748b; line-height: 1;">&times;</button>
                     </div>
                 </div>
-                <div class="modal-body" style="max-height: 60vh; overflow-y: auto;">
+                <div class="modal-body" style="max-height: 65vh; overflow-y: auto;">
                     @{
                         var blotterList = DbContext.BlotterReports.OrderByDescending(b => b.IncidentDate).ToList();
                     }
                     @if (!blotterList.Any())
                     {
-                        <div style="text-align: center; padding: 40px; color: #64748b;">
-                            <div style="font-size: 2.2rem; margin-bottom: 8px;">ðŸ“‹</div>
+                        <div style="text-align: center; padding: 40px 16px; color: #64748b;">
+                            <div style="font-size: 2.2rem; margin-bottom: 8px;">&#128203;</div>
                             <div style="font-weight: 600; font-size: 1rem; color: #1e293b;">No Blotter Reports Found</div>
                             <div style="font-size: 0.85rem; margin-top: 4px;">Click "+ New Blotter" to log an incident or generate one from reviewed reports.</div>
                         </div>
                     }
                     else
                     {
-                        <table class="table" style="width: 100%; border-collapse: collapse; font-size: 0.875rem;">
+                        <div class="table-scroll-container">
+                        <table class="table blotter-table" style="width: 100%; min-width: 640px; border-collapse: collapse; font-size: 0.875rem;">
                             <thead>
                                 <tr style="border-bottom: 2px solid #e2e8f0; background: #f8fafc; text-align: left;">
                                     <th style="padding: 10px 12px; color: #475569; font-weight: 600;">File No.</th>
@@ -346,17 +349,17 @@
                                     var bNo = item.IncidentId.ToString("D2");
                                     <tr style="border-bottom: 1px solid #f1f5f9;">
                                         <td style="padding: 12px; font-weight: 700; color: #1e293b;">#@bNo</td>
-                                        <td style="padding: 12px; color: #334155;">@item.IncidentDate.ToString("MMM dd, yyyy hh:mm tt")</td>
-                                        <td style="padding: 12px;"><span style="background: #e0f2fe; color: #0369a1; padding: 3px 8px; border-radius: 4px; font-weight: 600; font-size: 0.78rem;">@item.IncidentType</span></td>
+                                        <td style="padding: 12px; color: #334155; white-space: nowrap;">@item.IncidentDate.ToString("MMM dd, yyyy hh:mm tt")</td>
+                                        <td style="padding: 12px;"><span style="background: #e0f2fe; color: #0369a1; padding: 3px 8px; border-radius: 4px; font-weight: 600; font-size: 0.78rem; white-space: nowrap;">@item.IncidentType</span></td>
                                         <td style="padding: 12px; color: #334155;">@item.Location</td>
                                         <td style="padding: 12px;">
-                                            <span style="padding: 3px 8px; border-radius: 4px; font-weight: 600; font-size: 0.75rem; background: @(item.Status == "Done" || item.Status == "Closed" ? "#dcfce7" : "#fef3c7"); color: @(item.Status == "Done" || item.Status == "Closed" ? "#166534" : "#92400e");">
+                                            <span style="padding: 3px 8px; border-radius: 4px; font-weight: 600; font-size: 0.75rem; white-space: nowrap; background: @(item.Status == "Done" || item.Status == "Closed" ? "#dcfce7" : "#fef3c7"); color: @(item.Status == "Done" || item.Status == "Closed" ? "#166534" : "#92400e");">
                                                 @(item.Status == "Done" || item.Status == "Closed" ? "Done" : item.Status)
                                             </span>
                                         </td>
                                         <td style="padding: 12px; text-align: right; white-space: nowrap;">
                                             <button type="button" onclick="closeAllBlotterReportsModal(); openBlotterFromRecord(@item.IncidentId, '@item.IncidentDate.ToString("yyyy-MM-dd HH:mm")', '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(item.IncidentType ?? ""))', '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(item.Location ?? ""))', '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(item.ActionsTaken ?? ""))', '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(item.Outcome ?? ""))', '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(item.ReportSource ?? ""))', @(item.RelatedReportSubmissionId.HasValue ? item.RelatedReportSubmissionId.Value.ToString() : "null"))" style="padding: 5px 12px; background: #2563eb; color: white; border: none; border-radius: 6px; font-weight: 600; font-size: 12px; cursor: pointer; margin-right: 4px;">
-                                                View Blotter Paper
+                                                View Paper
                                             </button>
                                             @if (item.Status == "Done" || item.Status == "Closed")
                                             {
@@ -364,7 +367,7 @@
                                             }
                                             else
                                             {
-                                                <button type="button" onclick="toggleBlotterStatusFromFeedback(@item.IncidentId, 'Done')" style="padding: 4px 10px; background: #16a34a; border: none; border-radius: 6px; font-weight: 600; font-size: 12px; color: #ffffff; cursor: pointer; margin-right: 4px;" title="Mark this blotter as Done" style="padding: 4px 10px; background: #16a34a; border: none; border-radius: 6px; font-weight: 600; font-size: 12px; color: #ffffff; cursor: pointer; margin-right: 4px; display: inline-flex; align-items: center; gap: 3px;"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>Mark Done</button>
+                                                <button type="button" onclick="toggleBlotterStatusFromFeedback(@item.IncidentId, 'Done')" title="Mark this blotter as Done" style="padding: 4px 10px; background: #16a34a; border: none; border-radius: 6px; font-weight: 600; font-size: 12px; color: #ffffff; cursor: pointer; margin-right: 4px; display: inline-flex; align-items: center; gap: 3px;"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>Mark Done</button>
                                             }
                                             <a href="@Url.Action("Edit", "BlotterReport", new { id = item.IncidentId })" style="padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 500; font-size: 12px; color: #475569; text-decoration: none;">
                                                 Edit
@@ -374,6 +377,7 @@
                                 }
                             </tbody>
                         </table>
+                        </div>
                     }
                 </div>
             </div>
@@ -387,7 +391,8 @@
                     <button class="modal-close" onclick="closeBlockedNumbersModal()" type="button" aria-label="Close" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
                 </div>
                 <div class="modal-body" style="max-height: 400px; overflow-y: auto;">
-                    <table class="table" style="width: 100%; text-align: left; border-collapse: collapse; font-size: 0.85rem;">
+                    <div class="table-scroll-container">
+                    <table class="table" style="width: 100%; min-width: 480px; text-align: left; border-collapse: collapse; font-size: 0.85rem;">
                         <thead>
                             <tr style="border-bottom: 1px solid #e2e8f0;">
                                 <th style="padding: 10px; color: #64748b; font-weight: 600;">Phone Number</th>
@@ -400,6 +405,7 @@
                             <!-- Loaded via JS -->
                         </tbody>
                     </table>
+                    </div>
                     <div id="blockedNumbersEmpty" style="text-align: center; padding: 20px; color: #64748b; display: none;">
                         No blocked numbers.
                     </div>
@@ -415,7 +421,7 @@
                     <button class="modal-close" onclick="closeGroupModal()" type="button" aria-label="Close" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
                 </div>
                 <div class="modal-body" style="max-height: 60vh; overflow-y: auto; overflow-x: hidden;">
-                    <div id="groupContainer" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px;">
+                    <div id="groupContainer" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px;">
                         <!-- Cards injected via JS -->
                     </div>
                 </div>
@@ -539,7 +545,7 @@
                   </div>
                   <div>
                     <div contenteditable="true" style="margin-bottom: 35px; outline: none;">Noted by:</div>
-                    <div contenteditable="true" style="font-weight: bold; text-decoration: underline; outline: none; display: inline-block; min-width: 150px;">Niven G. PestaÃ±o</div>
+                    <div contenteditable="true" style="font-weight: bold; text-decoration: underline; outline: none; display: inline-block; min-width: 150px;">Niven G. Pesta&ntilde;o</div>
                     <div contenteditable="true" style="font-size: 12px; color: #475569; outline: none; margin-top: 4px;">Bantay Dagat Officer</div>
                   </div>
                 </div>`;

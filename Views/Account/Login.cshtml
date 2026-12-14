@@ -286,7 +286,7 @@
             gap: 4px;
         }
 
-        /* Alert */
+        /* Alert - Invalid credentials (red) */
         .login-alert {
             background-color: #fef2f2;
             border: 1px solid #fee2e2;
@@ -303,6 +303,33 @@
         .login-alert ul {
             margin: 0;
             padding-left: 18px;
+        }
+
+        /* Alert - Account locked out (amber) */
+        .login-alert-lockout {
+            background-color: #fffbeb;
+            border: 1.5px solid #fcd34d;
+            color: #92400e;
+            padding: 14px 16px;
+            border-radius: 8px;
+            font-size: 0.87rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .login-alert-lockout .lockout-title {
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 3px;
+            color: #78350f;
+        }
+
+        .login-alert-lockout .lockout-countdown {
+            font-weight: 600;
+            color: #b45309;
+            font-variant-numeric: tabular-nums;
         }
 
         /* Solid, Official Submit Button */
@@ -455,8 +482,27 @@
                     <p class="subtitle">Please enter your authorized credentials to access the administrative portal.</p>
                 </div>
 
-                @if (!ViewData.ModelState.IsValid)
+                @{
+                    var isLockedOut = ViewData["IsLockedOut"] is bool b && b;
+                }
+
+                @if (isLockedOut)
                 {
+                    <!-- Lockout alert -->
+                    <div class="login-alert-lockout" role="alert" id="lockoutAlert">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:1px; color:#b45309;">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        <div>
+                            <div class="lockout-title">Account Temporarily Locked</div>
+                            <div>Too many failed login attempts. Please wait <span class="lockout-countdown" id="lockoutTimer">5:00</span> before trying again.</div>
+                        </div>
+                    </div>
+                }
+                else if (!ViewData.ModelState.IsValid)
+                {
+                    <!-- Invalid credentials alert -->
                     <div class="login-alert" role="alert">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:2px;">
                             <circle cx="12" cy="12" r="10"></circle>
@@ -525,19 +571,55 @@
                     </button>
                 </form>
 
-                <div class="legal-notice">
-                    <div class="security-badge">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                        </svg>
-                        <span>Official Government Information System</span>
-                    </div>
-                    <div>Unauthorized access is strictly prohibited and subject to legal action under Philippine Cybercrime Laws (RA 10175).</div>
-                </div>
+
             </div>
         </main>
     </div>
+
+    @if (ViewData["IsLockedOut"] is bool locked && locked)
+    {
+        <script>
+            // Countdown timer for lockout (5 minutes = 300 seconds)
+            (function () {
+                var totalSeconds = 300;
+                var timerEl = document.getElementById('lockoutTimer');
+                var submitBtn = document.querySelector('.btn-submit');
+
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.style.opacity = '0.5';
+                    submitBtn.style.cursor = 'not-allowed';
+                }
+
+                function formatTime(s) {
+                    var m = Math.floor(s / 60);
+                    var sec = s % 60;
+                    return m + ':' + (sec < 10 ? '0' : '') + sec;
+                }
+
+                var interval = setInterval(function () {
+                    totalSeconds--;
+                    if (timerEl) timerEl.textContent = formatTime(totalSeconds);
+                    if (totalSeconds <= 0) {
+                        clearInterval(interval);
+                        if (timerEl) timerEl.textContent = '0:00';
+                        if (submitBtn) {
+                            submitBtn.disabled = false;
+                            submitBtn.style.opacity = '';
+                            submitBtn.style.cursor = '';
+                        }
+                        var alert = document.getElementById('lockoutAlert');
+                        if (alert) {
+                            alert.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; color:#059669;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg><div><div style="font-weight:700; color:#065f46;">Lockout Expired</div><div style="color:#065f46;">You may now try to sign in again.</div></div>';
+                            alert.style.background = '#ecfdf5';
+                            alert.style.borderColor = '#6ee7b7';
+                            alert.style.color = '#065f46';
+                        }
+                    }
+                }, 1000);
+            })();
+        </script>
+    }
 
     <script>
         document.addEventListener("DOMContentLoaded", function () {

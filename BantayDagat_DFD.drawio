@@ -1,0 +1,1053 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-12-12T16:41:04.083Z" agent="BantayDagat-DFD-Generator" version="24.7.17" pages="2">
+  <diagram id="dfd-level-0" name="Figure 9 - Context Diagram (Level 0)">
+    <mxGraphModel dx="1600" dy="1140" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1140" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+    <mxCell id="cap_2" value="Figure 9: Context Diagram of BantayDagat" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=16;fontStyle=1;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+      <mxGeometry x="500" y="1092" width="600" height="32" as="geometry" />
+    </mxCell>
+
+    <mxCell id="sys_0" value="0" style="swimlane;startSize=38;rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#9bc9e6;strokeColor=#1e293b;strokeWidth=2.2;fontStyle=1;fontSize=16;fontColor=#0f172a;shadow=1;collapsible=0;fontFamily=Segoe UI;" vertex="1" parent="1">
+      <mxGeometry x="630" y="440" width="340" height="260" as="geometry" />
+    </mxCell>
+
+    <mxCell id="sys_0_body" value="&lt;b style=&quot;font-size:18px;&quot;&gt;BantayDagat:&lt;/b&gt;&lt;br&gt;SMS-Based Information&lt;br&gt;Dissemination and Incident&lt;br&gt;Reporting System for&lt;br&gt;Fisherfolk in Bantayan" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=16;fontColor=#0f172a;strokeColor=none;fillColor=none;fontFamily=Segoe UI;" vertex="1" parent="sys_0">
+      <mxGeometry x="12" y="38" width="316" height="222" as="geometry" />
+    </mxCell>
+
+      <mxCell id="c_BDA" value="Bantay Dagat Admin" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#89bdd3;strokeColor=#1e293b;strokeWidth=2;fontStyle=1;fontSize=15;fontColor=#0f172a;shadow=1;fontFamily=Segoe UI;" vertex="1" parent="1">
+        <mxGeometry x="115" y="235" width="225" height="86" as="geometry" />
+      </mxCell>
+
+      <mxCell id="c_FF" value="Fisherfolk" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#89bdd3;strokeColor=#1e293b;strokeWidth=2;fontStyle=1;fontSize=15;fontColor=#0f172a;shadow=1;fontFamily=Segoe UI;" vertex="1" parent="1">
+        <mxGeometry x="1260" y="235" width="225" height="86" as="geometry" />
+      </mxCell>
+
+      <mxCell id="c_FA" value="Fisheries Admin (MAO)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#89bdd3;strokeColor=#1e293b;strokeWidth=2;fontStyle=1;fontSize=15;fontColor=#0f172a;shadow=1;fontFamily=Segoe UI;" vertex="1" parent="1">
+        <mxGeometry x="115" y="815" width="225" height="86" as="geometry" />
+      </mxCell>
+
+      <mxCell id="c_SA" value="Super Admin" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#89bdd3;strokeColor=#1e293b;strokeWidth=2;fontStyle=1;fontSize=15;fontColor=#0f172a;shadow=1;fontFamily=Segoe UI;" vertex="1" parent="1">
+        <mxGeometry x="1260" y="815" width="225" height="86" as="geometry" />
+      </mxCell>
+
+      <mxCell id="cf_3" value="Admin Chat &amp; Online Status" style="edgeStyle=none;rounded=0;html=1;strokeColor=#2e7d32;strokeWidth=1.55;endArrow=classic;endFill=1;exitX=0.0588;exitY=0.0000;exitDx=0;exitDy=0;entryX=0.8889;entryY=0.0000;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#2e7d32;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="sys_0" target="c_BDA">
+        <mxGeometry x="0.3306" y="0" relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="650" y="195" />
+              <mxPoint x="315" y="195" />
+          </Array>
+          <mxPoint x="0" y="-10" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="cf_4" value="Live SMS Delivery Progress" style="edgeStyle=none;rounded=0;html=1;strokeColor=#2e7d32;strokeWidth=1.55;endArrow=classic;endFill=1;exitX=0.1294;exitY=0.0000;exitDx=0;exitDy=0;entryX=0.7378;entryY=0.0000;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#2e7d32;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="sys_0" target="c_BDA">
+        <mxGeometry x="0.2808" y="0" relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="674" y="169" />
+              <mxPoint x="281" y="169" />
+          </Array>
+          <mxPoint x="0" y="-10" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="cf_5" value="Printable Blotter &amp; CSV" style="edgeStyle=none;rounded=0;html=1;strokeColor=#2e7d32;strokeWidth=1.55;endArrow=classic;endFill=1;exitX=0.2000;exitY=0.0000;exitDx=0;exitDy=0;entryX=0.5867;entryY=0.0000;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#2e7d32;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="sys_0" target="c_BDA">
+        <mxGeometry x="0.2440" y="0" relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="698" y="143" />
+              <mxPoint x="247" y="143" />
+          </Array>
+          <mxPoint x="0" y="-10" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="cf_6" value="Community Report Feed" style="edgeStyle=none;rounded=0;html=1;strokeColor=#2e7d32;strokeWidth=1.55;endArrow=classic;endFill=1;exitX=0.2706;exitY=0.0000;exitDx=0;exitDy=0;entryX=0.4356;entryY=0.0000;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#2e7d32;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="sys_0" target="c_BDA">
+        <mxGeometry x="0.2158" y="0" relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="722" y="117" />
+              <mxPoint x="213" y="117" />
+          </Array>
+          <mxPoint x="0" y="-10" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="cf_7" value="Live SOS &amp; Priority Alerts" style="edgeStyle=none;rounded=0;html=1;strokeColor=#2e7d32;strokeWidth=1.55;endArrow=classic;endFill=1;exitX=0.3412;exitY=0.0000;exitDx=0;exitDy=0;entryX=0.2844;entryY=0.0000;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#2e7d32;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="sys_0" target="c_BDA">
+        <mxGeometry x="0.1934" y="0" relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="746" y="91" />
+              <mxPoint x="179" y="91" />
+          </Array>
+          <mxPoint x="0" y="-10" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="cf_8" value="Dashboard Overview &amp; KPIs" style="edgeStyle=none;rounded=0;html=1;strokeColor=#2e7d32;strokeWidth=1.55;endArrow=classic;endFill=1;exitX=0.4118;exitY=0.0000;exitDx=0;exitDy=0;entryX=0.1333;entryY=0.0000;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#2e7d32;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="sys_0" target="c_BDA">
+        <mxGeometry x="0.1752" y="0" relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="770" y="65" />
+              <mxPoint x="145" y="65" />
+          </Array>
+          <mxPoint x="0" y="-10" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="cf_9" value="Login &amp; Password Reset" style="edgeStyle=none;rounded=0;html=1;strokeColor=#2e7d32;strokeWidth=1.55;endArrow=classic;endFill=1;exitX=0.8889;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.0615;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#2e7d32;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="c_BDA" target="sys_0">
+        <mxGeometry x="0.3422" y="0" relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="315" y="456" />
+          </Array>
+          <mxPoint x="0" y="-10" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="cf_10" value="Report Triage, Merge &amp; Block" style="edgeStyle=none;rounded=0;html=1;strokeColor=#2e7d32;strokeWidth=1.55;endArrow=classic;endFill=1;exitX=0.7378;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.1385;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#2e7d32;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="c_BDA" target="sys_0">
+        <mxGeometry x="0.4127" y="0" relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="281" y="476" />
+          </Array>
+          <mxPoint x="0" y="-10" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="cf_11" value="Direct SMS Replies" style="edgeStyle=none;rounded=0;html=1;strokeColor=#2e7d32;strokeWidth=1.55;endArrow=classic;endFill=1;exitX=0.5867;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.2154;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#2e7d32;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="c_BDA" target="sys_0">
+        <mxGeometry x="0.4695" y="0" relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="247" y="496" />
+          </Array>
+          <mxPoint x="0" y="-10" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="cf_12" value="Blotter &amp; Paper Updates" style="edgeStyle=none;rounded=0;html=1;strokeColor=#2e7d32;strokeWidth=1.55;endArrow=classic;endFill=1;exitX=0.4356;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.2923;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#2e7d32;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="c_BDA" target="sys_0">
+        <mxGeometry x="0.5163" y="0" relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="213" y="516" />
+          </Array>
+          <mxPoint x="0" y="-10" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="cf_13" value="Announcement Broadcasts" style="edgeStyle=none;rounded=0;html=1;strokeColor=#2e7d32;strokeWidth=1.55;endArrow=classic;endFill=1;exitX=0.2844;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.3692;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#2e7d32;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="c_BDA" target="sys_0">
+        <mxGeometry x="0.5556" y="0" relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="179" y="536" />
+          </Array>
+          <mxPoint x="0" y="-10" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="cf_14" value="Admin Chat &amp; Attachments" style="edgeStyle=none;rounded=0;html=1;strokeColor=#2e7d32;strokeWidth=1.55;endArrow=classic;endFill=1;exitX=0.1333;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.4462;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#2e7d32;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="c_BDA" target="sys_0">
+        <mxGeometry x="0.5889" y="0" relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="145" y="556" />
+          </Array>
+          <mxPoint x="0" y="-10" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="cf_15" value="General Inquiry SMS" style="edgeStyle=none;rounded=0;html=1;strokeColor=#1d4ed8;strokeWidth=1.55;endArrow=classic;endFill=1;exitX=0.1333;exitY=0.0000;exitDx=0;exitDy=0;entryX=0.9412;entryY=0.0000;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#1d4ed8;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="c_FF" target="sys_0">
+        <mxGeometry x="-0.3178" y="0" relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="1290" y="185" />
+              <mxPoint x="950" y="185" />
+          </Array>
+          <mxPoint x="0" y="-10" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="cf_16" value="Community Complaint SMS" style="edgeStyle=none;rounded=0;html=1;strokeColor=#1d4ed8;strokeWidth=1.55;endArrow=classic;endFill=1;exitX=0.3644;exitY=0.0000;exitDx=0;exitDy=0;entryX=0.8471;entryY=0.0000;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#1d4ed8;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="c_FF" target="sys_0">
+        <mxGeometry x="-0.2598" y="0" relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="1342" y="155" />
+              <mxPoint x="918" y="155" />
+          </Array>
+          <mxPoint x="0" y="-10" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="cf_17" value="Illegal Fishing Report SMS" style="edgeStyle=none;rounded=0;html=1;strokeColor=#1d4ed8;strokeWidth=1.55;endArrow=classic;endFill=1;exitX=0.5956;exitY=0.0000;exitDx=0;exitDy=0;entryX=0.7529;entryY=0.0000;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#1d4ed8;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="c_FF" target="sys_0">
+        <mxGeometry x="-0.2197" y="0" relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="1394" y="125" />
+              <mxPoint x="886" y="125" />
+          </Array>
+          <mxPoint x="0" y="-10" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="cf_18" value="Emergency SOS SMS" style="edgeStyle=none;rounded=0;html=1;strokeColor=#1d4ed8;strokeWidth=1.55;endArrow=classic;endFill=1;exitX=0.8267;exitY=0.0000;exitDx=0;exitDy=0;entryX=0.6588;entryY=0.0000;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#1d4ed8;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="c_FF" target="sys_0">
+        <mxGeometry x="-0.1903" y="0" relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="1446" y="95" />
+              <mxPoint x="854" y="95" />
+          </Array>
+          <mxPoint x="0" y="-10" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="cf_19" value="Municipal Ordinance SMS" style="edgeStyle=none;rounded=0;html=1;strokeColor=#1d4ed8;strokeWidth=1.55;endArrow=classic;endFill=1;exitX=1.0000;exitY=0.0846;exitDx=0;exitDy=0;entryX=0.1333;entryY=1.0000;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#1d4ed8;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="sys_0" target="c_FF">
+        <mxGeometry x="-0.3579" y="0" relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="1290" y="462" />
+          </Array>
+          <mxPoint x="0" y="-10" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="cf_20" value="Meeting &amp; Event Notice SMS" style="edgeStyle=none;rounded=0;html=1;strokeColor=#1d4ed8;strokeWidth=1.55;endArrow=classic;endFill=1;exitX=1.0000;exitY=0.1923;exitDx=0;exitDy=0;entryX=0.3644;entryY=1.0000;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#1d4ed8;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="sys_0" target="c_FF">
+        <mxGeometry x="-0.4529" y="0" relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="1342" y="490" />
+          </Array>
+          <mxPoint x="0" y="-10" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="cf_21" value="Weather / Custom Advisory SMS" style="edgeStyle=none;rounded=0;html=1;strokeColor=#1d4ed8;strokeWidth=1.55;endArrow=classic;endFill=1;exitX=1.0000;exitY=0.3000;exitDx=0;exitDy=0;entryX=0.5956;entryY=1.0000;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#1d4ed8;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="sys_0" target="c_FF">
+        <mxGeometry x="-0.5233" y="0" relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="1394" y="518" />
+          </Array>
+          <mxPoint x="0" y="-10" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="cf_22" value="Direct Admin Reply SMS" style="edgeStyle=none;rounded=0;html=1;strokeColor=#1d4ed8;strokeWidth=1.55;endArrow=classic;endFill=1;exitX=1.0000;exitY=0.4077;exitDx=0;exitDy=0;entryX=0.8267;entryY=1.0000;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#1d4ed8;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="sys_0" target="c_FF">
+        <mxGeometry x="-0.5777" y="0" relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="1446" y="546" />
+          </Array>
+          <mxPoint x="0" y="-10" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="cf_23" value="Admin Chat &amp; Online Status" style="edgeStyle=none;rounded=0;html=1;strokeColor=#b91c1c;strokeWidth=1.55;endArrow=classic;endFill=1;exitX=0.0000;exitY=0.5538;exitDx=0;exitDy=0;entryX=0.1333;entryY=0.0000;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#b91c1c;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="sys_0" target="c_FA">
+        <mxGeometry x="-0.5866" y="0" relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="145" y="584" />
+          </Array>
+          <mxPoint x="0" y="-10" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="cf_24" value="SMS Operations &amp; Logs" style="edgeStyle=none;rounded=0;html=1;strokeColor=#b91c1c;strokeWidth=1.55;endArrow=classic;endFill=1;exitX=0.0000;exitY=0.6462;exitDx=0;exitDy=0;entryX=0.3200;entryY=0.0000;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#b91c1c;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="sys_0" target="c_FA">
+        <mxGeometry x="-0.5446" y="0" relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="187" y="608" />
+          </Array>
+          <mxPoint x="0" y="-10" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="cf_25" value="Live SMS Delivery Progress" style="edgeStyle=none;rounded=0;html=1;strokeColor=#b91c1c;strokeWidth=1.55;endArrow=classic;endFill=1;exitX=0.0000;exitY=0.7385;exitDx=0;exitDy=0;entryX=0.5067;entryY=0.0000;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#b91c1c;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="sys_0" target="c_FA">
+        <mxGeometry x="-0.4932" y="0" relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="229" y="632" />
+          </Array>
+          <mxPoint x="0" y="-10" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="cf_26" value="Fisherfolk Registry Directory" style="edgeStyle=none;rounded=0;html=1;strokeColor=#b91c1c;strokeWidth=1.55;endArrow=classic;endFill=1;exitX=0.0000;exitY=0.8308;exitDx=0;exitDy=0;entryX=0.6933;entryY=0.0000;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#b91c1c;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="sys_0" target="c_FA">
+        <mxGeometry x="-0.4286" y="0" relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="271" y="656" />
+          </Array>
+          <mxPoint x="0" y="-10" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="cf_27" value="Dashboard Overview &amp; KPIs" style="edgeStyle=none;rounded=0;html=1;strokeColor=#b91c1c;strokeWidth=1.55;endArrow=classic;endFill=1;exitX=0.0000;exitY=0.9231;exitDx=0;exitDy=0;entryX=0.8800;entryY=0.0000;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#b91c1c;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="sys_0" target="c_FA">
+        <mxGeometry x="-0.3451" y="0" relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="313" y="680" />
+          </Array>
+          <mxPoint x="0" y="-10" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="cf_28" value="Admin Chat &amp; Attachments" style="edgeStyle=none;rounded=0;html=1;strokeColor=#b91c1c;strokeWidth=1.55;endArrow=classic;endFill=1;exitX=0.8889;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.0735;entryY=1.0000;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#b91c1c;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="c_FA" target="sys_0">
+        <mxGeometry x="-0.3226" y="0" relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="315" y="942" />
+              <mxPoint x="655" y="942" />
+          </Array>
+          <mxPoint x="0" y="-10" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="cf_29" value="Targeted Announcements" style="edgeStyle=none;rounded=0;html=1;strokeColor=#b91c1c;strokeWidth=1.55;endArrow=classic;endFill=1;exitX=0.7022;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.1559;entryY=1.0000;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#b91c1c;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="c_FA" target="sys_0">
+        <mxGeometry x="-0.2684" y="0" relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="273" y="970" />
+              <mxPoint x="683" y="970" />
+          </Array>
+          <mxPoint x="0" y="-10" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="cf_30" value="Permit &amp; Profile Updates" style="edgeStyle=none;rounded=0;html=1;strokeColor=#b91c1c;strokeWidth=1.55;endArrow=classic;endFill=1;exitX=0.5156;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.2382;entryY=1.0000;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#b91c1c;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="c_FA" target="sys_0">
+        <mxGeometry x="-0.2297" y="0" relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="231" y="998" />
+              <mxPoint x="711" y="998" />
+          </Array>
+          <mxPoint x="0" y="-10" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="cf_31" value="Fisherfolk &amp; Vessel Registration" style="edgeStyle=none;rounded=0;html=1;strokeColor=#b91c1c;strokeWidth=1.55;endArrow=classic;endFill=1;exitX=0.3289;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.3206;entryY=1.0000;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#b91c1c;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="c_FA" target="sys_0">
+        <mxGeometry x="-0.2008" y="0" relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="189" y="1026" />
+              <mxPoint x="739" y="1026" />
+          </Array>
+          <mxPoint x="0" y="-10" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="cf_32" value="Login &amp; Password Reset" style="edgeStyle=none;rounded=0;html=1;strokeColor=#b91c1c;strokeWidth=1.55;endArrow=classic;endFill=1;exitX=0.1422;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.4029;entryY=1.0000;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#b91c1c;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="c_FA" target="sys_0">
+        <mxGeometry x="-0.1783" y="0" relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="147" y="1054" />
+              <mxPoint x="767" y="1054" />
+          </Array>
+          <mxPoint x="0" y="-10" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="cf_33" value="Login &amp; Password Reset" style="edgeStyle=none;rounded=0;html=1;strokeColor=#7e22ce;strokeWidth=1.55;endArrow=classic;endFill=1;exitX=0.8667;exitY=0.0000;exitDx=0;exitDy=0;entryX=1.0000;entryY=0.5538;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#7e22ce;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="c_SA" target="sys_0">
+        <mxGeometry x="0.5866" y="0" relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="1455" y="584" />
+          </Array>
+          <mxPoint x="0" y="-10" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="cf_34" value="Admin Account CRUD &amp; Lockout" style="edgeStyle=none;rounded=0;html=1;strokeColor=#7e22ce;strokeWidth=1.55;endArrow=classic;endFill=1;exitX=0.6800;exitY=0.0000;exitDx=0;exitDy=0;entryX=1.0000;entryY=0.6462;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#7e22ce;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="c_SA" target="sys_0">
+        <mxGeometry x="0.5446" y="0" relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="1413" y="608" />
+          </Array>
+          <mxPoint x="0" y="-10" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="cf_35" value="Health &amp; Diagnostics Requests" style="edgeStyle=none;rounded=0;html=1;strokeColor=#7e22ce;strokeWidth=1.55;endArrow=classic;endFill=1;exitX=0.4933;exitY=0.0000;exitDx=0;exitDy=0;entryX=1.0000;entryY=0.7385;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#7e22ce;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="c_SA" target="sys_0">
+        <mxGeometry x="0.4932" y="0" relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="1371" y="632" />
+          </Array>
+          <mxPoint x="0" y="-10" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="cf_36" value="Data Export Requests" style="edgeStyle=none;rounded=0;html=1;strokeColor=#7e22ce;strokeWidth=1.55;endArrow=classic;endFill=1;exitX=0.3067;exitY=0.0000;exitDx=0;exitDy=0;entryX=1.0000;entryY=0.8308;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#7e22ce;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="c_SA" target="sys_0">
+        <mxGeometry x="0.4286" y="0" relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="1329" y="656" />
+          </Array>
+          <mxPoint x="0" y="-10" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="cf_37" value="Admin Chat &amp; Attachments" style="edgeStyle=none;rounded=0;html=1;strokeColor=#7e22ce;strokeWidth=1.55;endArrow=classic;endFill=1;exitX=0.1200;exitY=0.0000;exitDx=0;exitDy=0;entryX=1.0000;entryY=0.9231;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#7e22ce;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="c_SA" target="sys_0">
+        <mxGeometry x="0.3451" y="0" relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="1287" y="680" />
+          </Array>
+          <mxPoint x="0" y="-10" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="cf_38" value="Admin Chat &amp; Online Status" style="edgeStyle=none;rounded=0;html=1;strokeColor=#7e22ce;strokeWidth=1.55;endArrow=classic;endFill=1;exitX=0.9265;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.1111;entryY=1.0000;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#7e22ce;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="sys_0" target="c_SA">
+        <mxGeometry x="0.3226" y="0" relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="945" y="942" />
+              <mxPoint x="1285" y="942" />
+          </Array>
+          <mxPoint x="0" y="-10" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="cf_39" value="CSV Data Exports" style="edgeStyle=none;rounded=0;html=1;strokeColor=#7e22ce;strokeWidth=1.55;endArrow=classic;endFill=1;exitX=0.8441;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.2978;entryY=1.0000;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#7e22ce;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="sys_0" target="c_SA">
+        <mxGeometry x="0.2684" y="0" relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="917" y="970" />
+              <mxPoint x="1327" y="970" />
+          </Array>
+          <mxPoint x="0" y="-10" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="cf_40" value="DB &amp; GSM Hardware Health" style="edgeStyle=none;rounded=0;html=1;strokeColor=#7e22ce;strokeWidth=1.55;endArrow=classic;endFill=1;exitX=0.7618;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.4844;entryY=1.0000;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#7e22ce;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="sys_0" target="c_SA">
+        <mxGeometry x="0.2297" y="0" relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="889" y="998" />
+              <mxPoint x="1369" y="998" />
+          </Array>
+          <mxPoint x="0" y="-10" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="cf_41" value="Admin Accounts &amp; Role List" style="edgeStyle=none;rounded=0;html=1;strokeColor=#7e22ce;strokeWidth=1.55;endArrow=classic;endFill=1;exitX=0.6794;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.6711;entryY=1.0000;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#7e22ce;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="sys_0" target="c_SA">
+        <mxGeometry x="0.2008" y="0" relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="861" y="1026" />
+              <mxPoint x="1411" y="1026" />
+          </Array>
+          <mxPoint x="0" y="-10" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="cf_42" value="System Dashboard Metrics" style="edgeStyle=none;rounded=0;html=1;strokeColor=#7e22ce;strokeWidth=1.55;endArrow=classic;endFill=1;exitX=0.5971;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.8578;entryY=1.0000;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#7e22ce;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="sys_0" target="c_SA">
+        <mxGeometry x="0.1783" y="0" relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="833" y="1054" />
+              <mxPoint x="1453" y="1054" />
+          </Array>
+          <mxPoint x="0" y="-10" as="offset" />
+        </mxGeometry>
+      </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="dfd-level-1" name="Figure 10 - DFD Level 1">
+    <mxGraphModel dx="1480" dy="1981" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1480" pageHeight="1981" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+    <mxCell id="title_2" value="BantayDagat: SMS-Based Information Dissemination &amp; Incident Reporting System&lt;br&gt;&lt;font style=&quot;font-size:13px;font-weight:normal;color:#475569;&quot;&gt;Data Flow Diagram — Level 1 (Gane-Sarson Notation)&lt;/font&gt;" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=20;fontStyle=1;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+      <mxGeometry x="240" y="18" width="1000" height="58" as="geometry" />
+    </mxCell>
+
+    <mxCell id="cap_3" value="Figure 10: Data Flow Diagram Level 1 of BantayDagat System" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=16;fontStyle=1;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+      <mxGeometry x="440" y="1935" width="600" height="32" as="geometry" />
+    </mxCell>
+
+    <mxCell id="legend_4" value="&lt;b&gt;FLOW COLOR KEY (EXTERNAL ENTITIES)&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#3b6978&quot;&gt;&amp;#9644; Bantay Dagat Admin&lt;/font&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&lt;font color=&quot;#334155&quot;&gt;&amp;#9644; Fisherfolk (GSM SMS)&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#9b2c2c&quot;&gt;&amp;#9644; Fisheries Admin (MAO)&lt;/font&gt;&amp;nbsp;&amp;nbsp;&lt;font color=&quot;#1f2937&quot;&gt;&amp;#9644; Super Admin&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#cbd5e1;strokeWidth=1.2;align=left;verticalAlign=middle;spacingLeft=14;fontSize=11;fontColor=#334155;fontFamily=Segoe UI;" vertex="1" parent="1">
+      <mxGeometry x="1065" y="108" width="365" height="72" as="geometry" />
+    </mxCell>
+
+      <mxCell id="ent_BDA" value="Bantay Dagat&lt;br&gt;&lt;font style=&quot;font-size:11px;font-weight:normal;&quot;&gt;Admin&lt;/font&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#cfd6de;strokeColor=#1e293b;strokeWidth=2;fontStyle=1;fontSize=13;fontColor=#0f172a;shadow=1;fontFamily=Segoe UI;" vertex="1" parent="1">
+        <mxGeometry x="55" y="110" width="175" height="72" as="geometry" />
+      </mxCell>
+
+      <mxCell id="ent_FF" value="Fisherfolk&lt;br&gt;&lt;font style=&quot;font-size:11px;font-weight:normal;&quot;&gt;(via GSM / SIM900)&lt;/font&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#cfd6de;strokeColor=#1e293b;strokeWidth=2;fontStyle=1;fontSize=13;fontColor=#0f172a;shadow=1;fontFamily=Segoe UI;" vertex="1" parent="1">
+        <mxGeometry x="265" y="110" width="195" height="72" as="geometry" />
+      </mxCell>
+
+      <mxCell id="ent_FA" value="Fisheries Admin&lt;br&gt;&lt;font style=&quot;font-size:11px;font-weight:normal;&quot;&gt;(MAO)&lt;/font&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#cfd6de;strokeColor=#1e293b;strokeWidth=2;fontStyle=1;fontSize=13;fontColor=#0f172a;shadow=1;fontFamily=Segoe UI;" vertex="1" parent="1">
+        <mxGeometry x="55" y="1836" width="175" height="72" as="geometry" />
+      </mxCell>
+
+      <mxCell id="ent_SA" value="Super Admin" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#cfd6de;strokeColor=#1e293b;strokeWidth=2;fontStyle=1;fontSize=13;fontColor=#0f172a;shadow=1;fontFamily=Segoe UI;" vertex="1" parent="1">
+        <mxGeometry x="265" y="1836" width="195" height="72" as="geometry" />
+      </mxCell>
+
+      <mxCell id="proc_1" value="1.0" style="swimlane;startSize=26;rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#74b4c4;strokeColor=#1e293b;strokeWidth=2;fontStyle=1;fontSize=13;fontColor=#0f172a;shadow=1;collapsible=0;fontFamily=Segoe UI;" vertex="1" parent="1">
+        <mxGeometry x="765" y="230" width="215" height="198" as="geometry" />
+      </mxCell>
+
+      <mxCell id="proc_1_lbl" value="Manage&lt;br&gt;Authentication&lt;br&gt;&amp;amp; Users" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=13.5;fontColor=#0f172a;strokeColor=none;fillColor=none;fontFamily=Segoe UI;" vertex="1" parent="proc_1">
+        <mxGeometry x="6" y="26" width="203" height="172" as="geometry" />
+      </mxCell>
+
+      <mxCell id="store_1" value="" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;whiteSpace=wrap;html=1;fillColor=#a8d1ea;strokeColor=#1e293b;strokeWidth=2;shadow=1;collapsible=0;container=1;pointerEvents=1;" vertex="1" parent="1">
+        <mxGeometry x="1185" y="292" width="245" height="74" as="geometry" />
+      </mxCell>
+
+      <mxCell id="store_1_id" value="D1" style="shape=partialRectangle;top=0;bottom=0;left=0;right=1;whiteSpace=wrap;html=1;fillColor=#8ec0df;strokeColor=#1e293b;strokeWidth=1.8;fontStyle=1;fontSize=13;fontColor=#0f172a;align=center;verticalAlign=middle;fontFamily=Segoe UI;" vertex="1" parent="store_1">
+        <mxGeometry x="0" y="0" width="46" height="74" as="geometry" />
+      </mxCell>
+
+      <mxCell id="store_1_name" value="User Accounts&lt;br&gt;&amp;amp; Roles DB" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=13;fontColor=#0f172a;fillColor=none;strokeColor=none;fontFamily=Segoe UI;" vertex="1" parent="store_1">
+        <mxGeometry x="46" y="0" width="199" height="74" as="geometry" />
+      </mxCell>
+
+      <mxCell id="e_sw_5" value="Store / Validate Accounts" style="edgeStyle=none;rounded=0;html=1;strokeColor=#334155;strokeWidth=1.6;endArrow=classic;endFill=1;exitX=1;exitY=0.4343;exitDx=0;exitDy=0;entryX=0;entryY=0.3243;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#1e293b;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="proc_1" target="store_1">
+        <mxGeometry relative="1" as="geometry">
+          <mxPoint x="0" y="-11" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="e_sr_6" value="User &amp; Role Data" style="edgeStyle=none;rounded=0;html=1;strokeColor=#334155;strokeWidth=1.6;endArrow=classic;endFill=1;exitX=0;exitY=0.8108;exitDx=0;exitDy=0;entryX=1;entryY=0.6162;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#1e293b;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="store_1" target="proc_1">
+        <mxGeometry relative="1" as="geometry">
+          <mxPoint x="0" y="-11" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="proc_2" value="2.0" style="swimlane;startSize=26;rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#8fa6cb;strokeColor=#1e293b;strokeWidth=2;fontStyle=1;fontSize=13;fontColor=#0f172a;shadow=1;collapsible=0;fontFamily=Segoe UI;" vertex="1" parent="1">
+        <mxGeometry x="765" y="460" width="215" height="146" as="geometry" />
+      </mxCell>
+
+      <mxCell id="proc_2_lbl" value="Manage&lt;br&gt;Fisherfolk&lt;br&gt;Registry" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=13.5;fontColor=#0f172a;strokeColor=none;fillColor=none;fontFamily=Segoe UI;" vertex="1" parent="proc_2">
+        <mxGeometry x="6" y="26" width="203" height="120" as="geometry" />
+      </mxCell>
+
+      <mxCell id="store_2" value="" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;whiteSpace=wrap;html=1;fillColor=#a8d1ea;strokeColor=#1e293b;strokeWidth=2;shadow=1;collapsible=0;container=1;pointerEvents=1;" vertex="1" parent="1">
+        <mxGeometry x="1185" y="496" width="245" height="74" as="geometry" />
+      </mxCell>
+
+      <mxCell id="store_2_id" value="D2" style="shape=partialRectangle;top=0;bottom=0;left=0;right=1;whiteSpace=wrap;html=1;fillColor=#8ec0df;strokeColor=#1e293b;strokeWidth=1.8;fontStyle=1;fontSize=13;fontColor=#0f172a;align=center;verticalAlign=middle;fontFamily=Segoe UI;" vertex="1" parent="store_2">
+        <mxGeometry x="0" y="0" width="46" height="74" as="geometry" />
+      </mxCell>
+
+      <mxCell id="store_2_name" value="Fisherfolk&lt;br&gt;Registry DB" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=13;fontColor=#0f172a;fillColor=none;strokeColor=none;fontFamily=Segoe UI;" vertex="1" parent="store_2">
+        <mxGeometry x="46" y="0" width="199" height="74" as="geometry" />
+      </mxCell>
+
+      <mxCell id="e_sw_7" value="Save Fisherfolk &amp; Vessel" style="edgeStyle=none;rounded=0;html=1;strokeColor=#334155;strokeWidth=1.6;endArrow=classic;endFill=1;exitX=1;exitY=0.4110;exitDx=0;exitDy=0;entryX=0;entryY=0.3243;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#1e293b;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="proc_2" target="store_2">
+        <mxGeometry relative="1" as="geometry">
+          <mxPoint x="0" y="-11" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="e_sr_8" value="Registry &amp; Barangay Data" style="edgeStyle=none;rounded=0;html=1;strokeColor=#334155;strokeWidth=1.6;endArrow=classic;endFill=1;exitX=0;exitY=0.8108;exitDx=0;exitDy=0;entryX=1;entryY=0.6575;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#1e293b;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="store_2" target="proc_2">
+        <mxGeometry relative="1" as="geometry">
+          <mxPoint x="0" y="-11" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="proc_3" value="3.0" style="swimlane;startSize=26;rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#7cc47f;strokeColor=#1e293b;strokeWidth=2;fontStyle=1;fontSize=13;fontColor=#0f172a;shadow=1;collapsible=0;fontFamily=Segoe UI;" vertex="1" parent="1">
+        <mxGeometry x="765" y="638" width="215" height="146" as="geometry" />
+      </mxCell>
+
+      <mxCell id="proc_3_lbl" value="Manage Community&lt;br&gt;Reports, SOS&lt;br&gt;&amp;amp; Triage" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=13.5;fontColor=#0f172a;strokeColor=none;fillColor=none;fontFamily=Segoe UI;" vertex="1" parent="proc_3">
+        <mxGeometry x="6" y="26" width="203" height="120" as="geometry" />
+      </mxCell>
+
+      <mxCell id="store_3" value="" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;whiteSpace=wrap;html=1;fillColor=#a8d1ea;strokeColor=#1e293b;strokeWidth=2;shadow=1;collapsible=0;container=1;pointerEvents=1;" vertex="1" parent="1">
+        <mxGeometry x="1185" y="674" width="245" height="74" as="geometry" />
+      </mxCell>
+
+      <mxCell id="store_3_id" value="D3" style="shape=partialRectangle;top=0;bottom=0;left=0;right=1;whiteSpace=wrap;html=1;fillColor=#8ec0df;strokeColor=#1e293b;strokeWidth=1.8;fontStyle=1;fontSize=13;fontColor=#0f172a;align=center;verticalAlign=middle;fontFamily=Segoe UI;" vertex="1" parent="store_3">
+        <mxGeometry x="0" y="0" width="46" height="74" as="geometry" />
+      </mxCell>
+
+      <mxCell id="store_3_name" value="Community Reports&lt;br&gt;&amp;amp; Replies DB" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=13;fontColor=#0f172a;fillColor=none;strokeColor=none;fontFamily=Segoe UI;" vertex="1" parent="store_3">
+        <mxGeometry x="46" y="0" width="199" height="74" as="geometry" />
+      </mxCell>
+
+      <mxCell id="e_sw_9" value="Log Report, Block &amp; Reply" style="edgeStyle=none;rounded=0;html=1;strokeColor=#334155;strokeWidth=1.6;endArrow=classic;endFill=1;exitX=1;exitY=0.4110;exitDx=0;exitDy=0;entryX=0;entryY=0.3243;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#1e293b;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="proc_3" target="store_3">
+        <mxGeometry relative="1" as="geometry">
+          <mxPoint x="0" y="-11" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="e_sr_10" value="Triage &amp; Blocked Data" style="edgeStyle=none;rounded=0;html=1;strokeColor=#334155;strokeWidth=1.6;endArrow=classic;endFill=1;exitX=0;exitY=0.8108;exitDx=0;exitDy=0;entryX=1;entryY=0.6575;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#1e293b;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="store_3" target="proc_3">
+        <mxGeometry relative="1" as="geometry">
+          <mxPoint x="0" y="-11" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="proc_4" value="4.0" style="swimlane;startSize=26;rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#e69cc0;strokeColor=#1e293b;strokeWidth=2;fontStyle=1;fontSize=13;fontColor=#0f172a;shadow=1;collapsible=0;fontFamily=Segoe UI;" vertex="1" parent="1">
+        <mxGeometry x="765" y="816" width="215" height="172" as="geometry" />
+      </mxCell>
+
+      <mxCell id="proc_4_lbl" value="Manage&lt;br&gt;Announcements&lt;br&gt;Broadcast" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=13.5;fontColor=#0f172a;strokeColor=none;fillColor=none;fontFamily=Segoe UI;" vertex="1" parent="proc_4">
+        <mxGeometry x="6" y="26" width="203" height="146" as="geometry" />
+      </mxCell>
+
+      <mxCell id="store_4" value="" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;whiteSpace=wrap;html=1;fillColor=#a8d1ea;strokeColor=#1e293b;strokeWidth=2;shadow=1;collapsible=0;container=1;pointerEvents=1;" vertex="1" parent="1">
+        <mxGeometry x="1185" y="865" width="245" height="74" as="geometry" />
+      </mxCell>
+
+      <mxCell id="store_4_id" value="D4" style="shape=partialRectangle;top=0;bottom=0;left=0;right=1;whiteSpace=wrap;html=1;fillColor=#8ec0df;strokeColor=#1e293b;strokeWidth=1.8;fontStyle=1;fontSize=13;fontColor=#0f172a;align=center;verticalAlign=middle;fontFamily=Segoe UI;" vertex="1" parent="store_4">
+        <mxGeometry x="0" y="0" width="46" height="74" as="geometry" />
+      </mxCell>
+
+      <mxCell id="store_4_name" value="Announcements&lt;br&gt;Records DB" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=13;fontColor=#0f172a;fillColor=none;strokeColor=none;fontFamily=Segoe UI;" vertex="1" parent="store_4">
+        <mxGeometry x="46" y="0" width="199" height="74" as="geometry" />
+      </mxCell>
+
+      <mxCell id="e_sw_11" value="Store Announcement" style="edgeStyle=none;rounded=0;html=1;strokeColor=#334155;strokeWidth=1.6;endArrow=classic;endFill=1;exitX=1;exitY=0.4244;exitDx=0;exitDy=0;entryX=0;entryY=0.3243;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#1e293b;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="proc_4" target="store_4">
+        <mxGeometry relative="1" as="geometry">
+          <mxPoint x="0" y="-11" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="e_sr_12" value="Announcement History" style="edgeStyle=none;rounded=0;html=1;strokeColor=#334155;strokeWidth=1.6;endArrow=classic;endFill=1;exitX=0;exitY=0.8108;exitDx=0;exitDy=0;entryX=1;entryY=0.6337;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#1e293b;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="store_4" target="proc_4">
+        <mxGeometry relative="1" as="geometry">
+          <mxPoint x="0" y="-11" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="proc_5" value="5.0" style="swimlane;startSize=26;rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#e3a556;strokeColor=#1e293b;strokeWidth=2;fontStyle=1;fontSize=13;fontColor=#0f172a;shadow=1;collapsible=0;fontFamily=Segoe UI;" vertex="1" parent="1">
+        <mxGeometry x="765" y="1020" width="215" height="172" as="geometry" />
+      </mxCell>
+
+      <mxCell id="proc_5_lbl" value="Process GSM&lt;br&gt;SMS Gateway&lt;br&gt;(SIM900)" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=13.5;fontColor=#0f172a;strokeColor=none;fillColor=none;fontFamily=Segoe UI;" vertex="1" parent="proc_5">
+        <mxGeometry x="6" y="26" width="203" height="146" as="geometry" />
+      </mxCell>
+
+      <mxCell id="store_5" value="" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;whiteSpace=wrap;html=1;fillColor=#a8d1ea;strokeColor=#1e293b;strokeWidth=2;shadow=1;collapsible=0;container=1;pointerEvents=1;" vertex="1" parent="1">
+        <mxGeometry x="1185" y="1069" width="245" height="74" as="geometry" />
+      </mxCell>
+
+      <mxCell id="store_5_id" value="D5" style="shape=partialRectangle;top=0;bottom=0;left=0;right=1;whiteSpace=wrap;html=1;fillColor=#8ec0df;strokeColor=#1e293b;strokeWidth=1.8;fontStyle=1;fontSize=13;fontColor=#0f172a;align=center;verticalAlign=middle;fontFamily=Segoe UI;" vertex="1" parent="store_5">
+        <mxGeometry x="0" y="0" width="46" height="74" as="geometry" />
+      </mxCell>
+
+      <mxCell id="store_5_name" value="SMS Queue&lt;br&gt;&amp;amp; Logs DB" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=13;fontColor=#0f172a;fillColor=none;strokeColor=none;fontFamily=Segoe UI;" vertex="1" parent="store_5">
+        <mxGeometry x="46" y="0" width="199" height="74" as="geometry" />
+      </mxCell>
+
+      <mxCell id="e_sw_13" value="Queue &amp; Update Status" style="edgeStyle=none;rounded=0;html=1;strokeColor=#334155;strokeWidth=1.6;endArrow=classic;endFill=1;exitX=1;exitY=0.4244;exitDx=0;exitDy=0;entryX=0;entryY=0.3243;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#1e293b;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="proc_5" target="store_5">
+        <mxGeometry relative="1" as="geometry">
+          <mxPoint x="0" y="-11" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="e_sr_14" value="Pending Queue &amp; Logs" style="edgeStyle=none;rounded=0;html=1;strokeColor=#334155;strokeWidth=1.6;endArrow=classic;endFill=1;exitX=0;exitY=0.8108;exitDx=0;exitDy=0;entryX=1;entryY=0.6337;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#1e293b;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="store_5" target="proc_5">
+        <mxGeometry relative="1" as="geometry">
+          <mxPoint x="0" y="-11" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="proc_6" value="6.0" style="swimlane;startSize=26;rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#e6c945;strokeColor=#1e293b;strokeWidth=2;fontStyle=1;fontSize=13;fontColor=#0f172a;shadow=1;collapsible=0;fontFamily=Segoe UI;" vertex="1" parent="1">
+        <mxGeometry x="765" y="1224" width="215" height="120" as="geometry" />
+      </mxCell>
+
+      <mxCell id="proc_6_lbl" value="Manage Blotter&lt;br&gt;&amp;amp; Incident&lt;br&gt;Papers" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=13.5;fontColor=#0f172a;strokeColor=none;fillColor=none;fontFamily=Segoe UI;" vertex="1" parent="proc_6">
+        <mxGeometry x="6" y="26" width="203" height="94" as="geometry" />
+      </mxCell>
+
+      <mxCell id="store_6" value="" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;whiteSpace=wrap;html=1;fillColor=#a8d1ea;strokeColor=#1e293b;strokeWidth=2;shadow=1;collapsible=0;container=1;pointerEvents=1;" vertex="1" parent="1">
+        <mxGeometry x="1185" y="1247" width="245" height="74" as="geometry" />
+      </mxCell>
+
+      <mxCell id="store_6_id" value="D6" style="shape=partialRectangle;top=0;bottom=0;left=0;right=1;whiteSpace=wrap;html=1;fillColor=#8ec0df;strokeColor=#1e293b;strokeWidth=1.8;fontStyle=1;fontSize=13;fontColor=#0f172a;align=center;verticalAlign=middle;fontFamily=Segoe UI;" vertex="1" parent="store_6">
+        <mxGeometry x="0" y="0" width="46" height="74" as="geometry" />
+      </mxCell>
+
+      <mxCell id="store_6_name" value="Blotter Reports&lt;br&gt;&amp;amp; HTML Papers" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=13;fontColor=#0f172a;fillColor=none;strokeColor=none;fontFamily=Segoe UI;" vertex="1" parent="store_6">
+        <mxGeometry x="46" y="0" width="199" height="74" as="geometry" />
+      </mxCell>
+
+      <mxCell id="e_sw_15" value="Save Blotter &amp; Paper HTML" style="edgeStyle=none;rounded=0;html=1;strokeColor=#334155;strokeWidth=1.6;endArrow=classic;endFill=1;exitX=1;exitY=0.3917;exitDx=0;exitDy=0;entryX=0;entryY=0.3243;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#1e293b;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="proc_6" target="store_6">
+        <mxGeometry relative="1" as="geometry">
+          <mxPoint x="0" y="-11" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="e_sr_16" value="Blotter &amp; Paper Data" style="edgeStyle=none;rounded=0;html=1;strokeColor=#334155;strokeWidth=1.6;endArrow=classic;endFill=1;exitX=0;exitY=0.8108;exitDx=0;exitDy=0;entryX=1;entryY=0.6917;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#1e293b;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="store_6" target="proc_6">
+        <mxGeometry relative="1" as="geometry">
+          <mxPoint x="0" y="-11" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="proc_7" value="7.0" style="swimlane;startSize=26;rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#518ec7;strokeColor=#1e293b;strokeWidth=2;fontStyle=1;fontSize=13;fontColor=#0f172a;shadow=1;collapsible=0;fontFamily=Segoe UI;" vertex="1" parent="1">
+        <mxGeometry x="765" y="1376" width="215" height="198" as="geometry" />
+      </mxCell>
+
+      <mxCell id="proc_7_lbl" value="Facilitate&lt;br&gt;Inter-Admin&lt;br&gt;Communication" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=13.5;fontColor=#0f172a;strokeColor=none;fillColor=none;fontFamily=Segoe UI;" vertex="1" parent="proc_7">
+        <mxGeometry x="6" y="26" width="203" height="172" as="geometry" />
+      </mxCell>
+
+      <mxCell id="store_7" value="" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;whiteSpace=wrap;html=1;fillColor=#a8d1ea;strokeColor=#1e293b;strokeWidth=2;shadow=1;collapsible=0;container=1;pointerEvents=1;" vertex="1" parent="1">
+        <mxGeometry x="1185" y="1438" width="245" height="74" as="geometry" />
+      </mxCell>
+
+      <mxCell id="store_7_id" value="D7" style="shape=partialRectangle;top=0;bottom=0;left=0;right=1;whiteSpace=wrap;html=1;fillColor=#8ec0df;strokeColor=#1e293b;strokeWidth=1.8;fontStyle=1;fontSize=13;fontColor=#0f172a;align=center;verticalAlign=middle;fontFamily=Segoe UI;" vertex="1" parent="store_7">
+        <mxGeometry x="0" y="0" width="46" height="74" as="geometry" />
+      </mxCell>
+
+      <mxCell id="store_7_name" value="Admin Chat&lt;br&gt;&amp;amp; Archives DB" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=13;fontColor=#0f172a;fillColor=none;strokeColor=none;fontFamily=Segoe UI;" vertex="1" parent="store_7">
+        <mxGeometry x="46" y="0" width="199" height="74" as="geometry" />
+      </mxCell>
+
+      <mxCell id="e_sw_17" value="Save &amp; Auto-Archive (30d)" style="edgeStyle=none;rounded=0;html=1;strokeColor=#334155;strokeWidth=1.6;endArrow=classic;endFill=1;exitX=1;exitY=0.4343;exitDx=0;exitDy=0;entryX=0;entryY=0.3243;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#1e293b;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="proc_7" target="store_7">
+        <mxGeometry relative="1" as="geometry">
+          <mxPoint x="0" y="-11" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="e_sr_18" value="Chat History &amp; Links" style="edgeStyle=none;rounded=0;html=1;strokeColor=#334155;strokeWidth=1.6;endArrow=classic;endFill=1;exitX=0;exitY=0.8108;exitDx=0;exitDy=0;entryX=1;entryY=0.6162;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#1e293b;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="store_7" target="proc_7">
+        <mxGeometry relative="1" as="geometry">
+          <mxPoint x="0" y="-11" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="proc_8" value="8.0" style="swimlane;startSize=26;rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#3d7c70;strokeColor=#1e293b;strokeWidth=2;fontStyle=1;fontSize=13;fontColor=#ffffff;shadow=1;collapsible=0;fontFamily=Segoe UI;" vertex="1" parent="1">
+        <mxGeometry x="765" y="1606" width="215" height="172" as="geometry" />
+      </mxCell>
+
+      <mxCell id="proc_8_lbl" value="Monitor Analytics,&lt;br&gt;System Health&lt;br&gt;&amp;amp; CSV Export" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=13.5;fontColor=#ffffff;strokeColor=none;fillColor=none;fontFamily=Segoe UI;" vertex="1" parent="proc_8">
+        <mxGeometry x="6" y="26" width="203" height="146" as="geometry" />
+      </mxCell>
+
+      <mxCell id="store_8" value="" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;whiteSpace=wrap;html=1;fillColor=#a8d1ea;strokeColor=#1e293b;strokeWidth=2;shadow=1;collapsible=0;container=1;pointerEvents=1;" vertex="1" parent="1">
+        <mxGeometry x="1185" y="1655" width="245" height="74" as="geometry" />
+      </mxCell>
+
+      <mxCell id="store_8_id" value="D8" style="shape=partialRectangle;top=0;bottom=0;left=0;right=1;whiteSpace=wrap;html=1;fillColor=#8ec0df;strokeColor=#1e293b;strokeWidth=1.8;fontStyle=1;fontSize=13;fontColor=#0f172a;align=center;verticalAlign=middle;fontFamily=Segoe UI;" vertex="1" parent="store_8">
+        <mxGeometry x="0" y="0" width="46" height="74" as="geometry" />
+      </mxCell>
+
+      <mxCell id="store_8_name" value="Analytics, Health&lt;br&gt;&amp;amp; Surveys DB" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=13;fontColor=#0f172a;fillColor=none;strokeColor=none;fontFamily=Segoe UI;" vertex="1" parent="store_8">
+        <mxGeometry x="46" y="0" width="199" height="74" as="geometry" />
+      </mxCell>
+
+      <mxCell id="e_sw_19" value="Log Survey &amp; Query Stats" style="edgeStyle=none;rounded=0;html=1;strokeColor=#334155;strokeWidth=1.6;endArrow=classic;endFill=1;exitX=1;exitY=0.4244;exitDx=0;exitDy=0;entryX=0;entryY=0.3243;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#1e293b;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="proc_8" target="store_8">
+        <mxGeometry relative="1" as="geometry">
+          <mxPoint x="0" y="-11" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+      <mxCell id="e_sr_20" value="KPI, Health &amp; CSV Data" style="edgeStyle=none;rounded=0;html=1;strokeColor=#334155;strokeWidth=1.6;endArrow=classic;endFill=1;exitX=0;exitY=0.8108;exitDx=0;exitDy=0;entryX=1;entryY=0.6337;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#1e293b;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="store_8" target="proc_8">
+        <mxGeometry relative="1" as="geometry">
+          <mxPoint x="0" y="-11" as="offset" />
+        </mxGeometry>
+      </mxCell>
+
+        <mxCell id="e_ep_21" value="Login / Reset Request" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#3b6978;strokeWidth=1.5;endArrow=classic;endFill=1;exitX=0.9429;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.2424;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#3b6978;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="ent_BDA" target="proc_1">
+          <mxGeometry x="0.5226" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="220" y="278" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_ep_22" value="Session &amp; Dashboard Access" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#3b6978;strokeWidth=1.5;endArrow=classic;endFill=1;exitX=0;exitY=0.3798;exitDx=0;exitDy=0;entryX=0.8840;entryY=1;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#3b6978;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="proc_1" target="ent_BDA">
+          <mxGeometry x="-0.5490" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="209.7" y="305.2" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_ep_23" value="Login / Reset Request" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9b2c2c;strokeWidth=1.5;endArrow=classic;endFill=1;exitX=0.0571;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.5172;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#9b2c2c;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="ent_FA" target="proc_1">
+          <mxGeometry x="0.8611" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="65" y="332.4" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_ep_24" value="Session &amp; Dashboard Access" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9b2c2c;strokeWidth=1.5;endArrow=classic;endFill=1;exitX=0;exitY=0.6545;exitDx=0;exitDy=0;entryX=0.1554;entryY=0;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#9b2c2c;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="proc_1" target="ent_FA">
+          <mxGeometry x="-0.8583" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="82.2" y="359.6" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_ep_25" value="Admin CRUD &amp; Reset" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1f2937;strokeWidth=1.5;endArrow=classic;endFill=1;exitX=0.0513;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.7919;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#1f2937;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="ent_SA" target="proc_1">
+          <mxGeometry x="0.8422" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="275" y="386.8" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_ep_26" value="Account Status &amp; List" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1f2937;strokeWidth=1.5;endArrow=classic;endFill=1;exitX=0;exitY=0.9293;exitDx=0;exitDy=0;entryX=0.2308;entryY=0;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#1f2937;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="proc_1" target="ent_SA">
+          <mxGeometry x="-0.8370" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="310" y="414" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_ep_27" value="View / Update Fisherfolk" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#3b6978;strokeWidth=1.5;endArrow=classic;endFill=1;exitX=0.8246;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.3288;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#3b6978;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="ent_BDA" target="proc_2">
+          <mxGeometry x="0.6568" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="199.3" y="508" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_ep_28" value="Fisherfolk Directory" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#3b6978;strokeWidth=1.5;endArrow=classic;endFill=1;exitX=0;exitY=0.5205;exitDx=0;exitDy=0;entryX=0.7657;entryY=1;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#3b6978;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="proc_2" target="ent_BDA">
+          <mxGeometry x="-0.6710" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="189" y="536" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_ep_29" value="Register / Edit / Delete Record" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9b2c2c;strokeWidth=1.5;endArrow=classic;endFill=1;exitX=0.2537;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.7123;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#9b2c2c;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="ent_FA" target="proc_2">
+          <mxGeometry x="0.8421" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="99.4" y="564" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_ep_30" value="Confirmed Registry Records" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9b2c2c;strokeWidth=1.5;endArrow=classic;endFill=1;exitX=0;exitY=0.9041;exitDx=0;exitDy=0;entryX=0.3526;entryY=0;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#9b2c2c;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="proc_2" target="ent_FA">
+          <mxGeometry x="-0.8383" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="116.7" y="592" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_ep_31" value="SMS Report / SOS / Complaint" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.5;endArrow=classic;endFill=1;exitX=0.9487;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.3288;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#334155;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="ent_FF" target="proc_3">
+          <mxGeometry x="0.6264" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="450" y="686" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_ep_32" value="Admin SMS Reply" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.5;endArrow=classic;endFill=1;exitX=0;exitY=0.5205;exitDx=0;exitDy=0;entryX=0.7692;entryY=1;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#334155;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="proc_3" target="ent_FF">
+          <mxGeometry x="-0.6531" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="415" y="714" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_ep_33" value="Triage, Merge, Block &amp; Reply" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#3b6978;strokeWidth=1.5;endArrow=classic;endFill=1;exitX=0.7069;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.7123;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#3b6978;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="ent_BDA" target="proc_3">
+          <mxGeometry x="0.7331" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="178.7" y="742" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_ep_34" value="Priority Alerts &amp; Report Feed" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#3b6978;strokeWidth=1.5;endArrow=classic;endFill=1;exitX=0;exitY=0.9041;exitDx=0;exitDy=0;entryX=0.6474;entryY=1;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#3b6978;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="proc_3" target="ent_BDA">
+          <mxGeometry x="-0.7417" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="168.3" y="770" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_ep_35" value="Compose / Archive Alert" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#3b6978;strokeWidth=1.5;endArrow=classic;endFill=1;exitX=0.5886;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.2791;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#3b6978;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="ent_BDA" target="proc_4">
+          <mxGeometry x="0.7626" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="158" y="864" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_ep_36" value="Live Delivery Progress" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#3b6978;strokeWidth=1.5;endArrow=classic;endFill=1;exitX=0;exitY=0.4390;exitDx=0;exitDy=0;entryX=0.5297;entryY=1;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#3b6978;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="proc_4" target="ent_BDA">
+          <mxGeometry x="-0.7694" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="147.7" y="891.5" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_ep_37" value="Broadcast SMS Announcement" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.5;endArrow=classic;endFill=1;exitX=0;exitY=0.5988;exitDx=0;exitDy=0;entryX=0.5897;entryY=1;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#334155;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="proc_4" target="ent_FF">
+          <mxGeometry x="-0.7273" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="380" y="919" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_ep_38" value="Compose / Archive Notice" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9b2c2c;strokeWidth=1.5;endArrow=classic;endFill=1;exitX=0.4509;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.7587;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#9b2c2c;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="ent_FA" target="proc_4">
+          <mxGeometry x="0.7988" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="133.9" y="946.5" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_ep_39" value="Live Delivery Progress" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9b2c2c;strokeWidth=1.5;endArrow=classic;endFill=1;exitX=0;exitY=0.9186;exitDx=0;exitDy=0;entryX=0.5491;entryY=0;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#9b2c2c;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="proc_4" target="ent_FA">
+          <mxGeometry x="-0.7927" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="151.1" y="974" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_ep_40" value="Inbound GSM Text (+CMT)" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.5;endArrow=classic;endFill=1;exitX=0.4103;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.2791;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#334155;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="ent_FF" target="proc_5">
+          <mxGeometry x="0.7657" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="345" y="1068" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_ep_41" value="Outbound GSM SMS (AT+CMGS)" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.5;endArrow=classic;endFill=1;exitX=0;exitY=0.4390;exitDx=0;exitDy=0;entryX=0.2308;entryY=1;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#334155;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="proc_5" target="ent_FF">
+          <mxGeometry x="-0.7764" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="310" y="1095.5" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_ep_42" value="View / Retry SMS Logs" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#3b6978;strokeWidth=1.5;endArrow=classic;endFill=1;exitX=0.4703;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5988;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#3b6978;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="ent_BDA" target="proc_5">
+          <mxGeometry x="0.8049" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="137.3" y="1123" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_ep_43" value="Gateway Status &amp; SMS Logs" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#3b6978;strokeWidth=1.5;endArrow=classic;endFill=1;exitX=0;exitY=0.7587;exitDx=0;exitDy=0;entryX=0.4114;entryY=1;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#3b6978;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="proc_5" target="ent_BDA">
+          <mxGeometry x="-0.8095" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="127" y="1150.5" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_ep_44" value="SMS Operations Summary" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9b2c2c;strokeWidth=1.5;endArrow=classic;endFill=1;exitX=0;exitY=0.9186;exitDx=0;exitDy=0;entryX=0.6474;entryY=0;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#9b2c2c;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="proc_5" target="ent_FA">
+          <mxGeometry x="-0.7561" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="168.3" y="1178" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_ep_45" value="Auto-Logged SMS Incident" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.5;endArrow=classic;endFill=1;exitX=0.0513;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.4000;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#334155;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="ent_FF" target="proc_6">
+          <mxGeometry x="0.8063" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="275" y="1272" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_ep_46" value="Create / Edit / Save Paper" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#3b6978;strokeWidth=1.5;endArrow=classic;endFill=1;exitX=0.3526;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.6417;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#3b6978;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="ent_BDA" target="proc_6">
+          <mxGeometry x="0.8269" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="116.7" y="1301" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_ep_47" value="Printable Blotter &amp; CSV" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#3b6978;strokeWidth=1.5;endArrow=classic;endFill=1;exitX=0;exitY=0.8833;exitDx=0;exitDy=0;entryX=0.2931;entryY=1;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#3b6978;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="proc_6" target="ent_BDA">
+          <mxGeometry x="-0.8306" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="106.3" y="1330" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_ep_48" value="Send Chat / Attach Record" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#3b6978;strokeWidth=1.5;endArrow=classic;endFill=1;exitX=0.2343;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.2424;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#3b6978;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="ent_BDA" target="proc_7">
+          <mxGeometry x="0.8399" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="96" y="1424" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_ep_49" value="Live Chat &amp; Online Status" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#3b6978;strokeWidth=1.5;endArrow=classic;endFill=1;exitX=0;exitY=0.3798;exitDx=0;exitDy=0;entryX=0.1754;entryY=1;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#3b6978;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="proc_7" target="ent_BDA">
+          <mxGeometry x="-0.8430" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="85.7" y="1451.2" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_ep_50" value="Send Chat / Attach Record" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9b2c2c;strokeWidth=1.5;endArrow=classic;endFill=1;exitX=0.7463;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.5172;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#9b2c2c;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="ent_FA" target="proc_7">
+          <mxGeometry x="0.6734" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="185.6" y="1478.4" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_ep_51" value="Live Chat &amp; Online Status" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9b2c2c;strokeWidth=1.5;endArrow=classic;endFill=1;exitX=0;exitY=0.6545;exitDx=0;exitDy=0;entryX=0.8446;entryY=0;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#9b2c2c;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="proc_7" target="ent_FA">
+          <mxGeometry x="-0.6572" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="202.8" y="1505.6" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_ep_52" value="Send Chat / Attach Record" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1f2937;strokeWidth=1.5;endArrow=classic;endFill=1;exitX=0.4103;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.7919;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#1f2937;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="ent_SA" target="proc_7">
+          <mxGeometry x="0.5769" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="345" y="1532.8" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_ep_53" value="Live Chat &amp; Online Status" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1f2937;strokeWidth=1.5;endArrow=classic;endFill=1;exitX=0;exitY=0.9293;exitDx=0;exitDy=0;entryX=0.5897;entryY=0;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#1f2937;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="proc_7" target="ent_SA">
+          <mxGeometry x="-0.5371" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="380" y="1560" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_ep_54" value="Request Overview / Survey" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#3b6978;strokeWidth=1.5;endArrow=classic;endFill=1;exitX=0.1160;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.2791;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#3b6978;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="ent_BDA" target="proc_8">
+          <mxGeometry x="0.8584" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="75.3" y="1654" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_ep_55" value="Overview KPIs &amp; Charts" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#3b6978;strokeWidth=1.5;endArrow=classic;endFill=1;exitX=0;exitY=0.4390;exitDx=0;exitDy=0;entryX=0.0571;entryY=1;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#3b6978;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="proc_8" target="ent_BDA">
+          <mxGeometry x="-0.8609" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="65" y="1681.5" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_ep_56" value="Overview KPIs &amp; Charts" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9b2c2c;strokeWidth=1.5;endArrow=classic;endFill=1;exitX=0;exitY=0.5988;exitDx=0;exitDy=0;entryX=0.9429;entryY=0;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#9b2c2c;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="proc_8" target="ent_FA">
+          <mxGeometry x="-0.5446" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="220" y="1709" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_ep_57" value="Check Health / Export CSV" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1f2937;strokeWidth=1.5;endArrow=classic;endFill=1;exitX=0.7692;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.7587;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#1f2937;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="ent_SA" target="proc_8">
+          <mxGeometry x="0.3192" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="415" y="1736.5" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_ep_58" value="Diagnostics &amp; CSV Reports" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1f2937;strokeWidth=1.5;endArrow=classic;endFill=1;exitX=0;exitY=0.9186;exitDx=0;exitDy=0;entryX=0.9487;entryY=0;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;fontColor=#1f2937;labelBackgroundColor=none;fontFamily=Segoe UI;" edge="1" parent="1" source="proc_8" target="ent_SA">
+          <mxGeometry x="-0.2093" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="450" y="1764" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

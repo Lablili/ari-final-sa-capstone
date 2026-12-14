@@ -12,6 +12,71 @@
     </main>
 
     <script src="~/js/blotter-print.js" asp-append-version="true"></script>
+    <script>
+        (function () {
+            function attachScrollbars() {
+                if (window.innerWidth > 768) {
+                    document.querySelectorAll('.mobile-hscroll-bar').forEach(function (el) { el.remove(); });
+                    return;
+                }
+                var selectors = '.table-scroll-container, .table-responsive, .database-container:not(:has(.table-scroll-container)), .stats-grid, .stat-row, .top-metrics-grid, .sms-ops-cards-grid';
+                document.querySelectorAll(selectors).forEach(function (container) {
+                    if (container.dataset.hscrollBound === '1') {
+                        if (typeof container._updateHScroll === 'function') container._updateHScroll();
+                        return;
+                    }
+                    var bar = document.createElement('div');
+                    bar.className = 'mobile-hscroll-bar';
+                    var thumb = document.createElement('div');
+                    thumb.className = 'mobile-hscroll-thumb';
+                    bar.appendChild(thumb);
+                    container.insertAdjacentElement('afterend', bar);
+
+                    function update() {
+                        var maxScroll = container.scrollWidth - container.clientWidth;
+                        if (maxScroll <= 4) {
+                            bar.style.display = 'none';
+                            return;
+                        }
+                        bar.style.display = 'block';
+                        var ratio = container.clientWidth / container.scrollWidth;
+                        var thumbW = Math.max(36, Math.round(bar.clientWidth * ratio));
+                        var maxLeft = Math.max(0, bar.clientWidth - thumbW);
+                        var left = Math.round((container.scrollLeft / maxScroll) * maxLeft);
+                        thumb.style.width = thumbW + 'px';
+                        thumb.style.transform = 'translateX(' + left + 'px)';
+                    }
+
+                    // Allow dragging/tapping directly on the scrollbar track
+                    var dragging = false;
+                    function scrub(clientX) {
+                        var rect = bar.getBoundingClientRect();
+                        var pct = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+                        container.scrollLeft = pct * (container.scrollWidth - container.clientWidth);
+                    }
+                    bar.addEventListener('pointerdown', function (e) {
+                        dragging = true;
+                        bar.setPointerCapture(e.pointerId);
+                        scrub(e.clientX);
+                    });
+                    bar.addEventListener('pointermove', function (e) { if (dragging) scrub(e.clientX); });
+                    bar.addEventListener('pointerup', function () { dragging = false; });
+                    bar.addEventListener('pointercancel', function () { dragging = false; });
+
+                    container.addEventListener('scroll', update, { passive: true });
+                    container.dataset.hscrollBound = '1';
+                    container._updateHScroll = update;
+                    update();
+                });
+            }
+            document.addEventListener('DOMContentLoaded', function () {
+                attachScrollbars();
+                setTimeout(attachScrollbars, 400);
+                setTimeout(attachScrollbars, 1200);
+            });
+            window.addEventListener('resize', attachScrollbars);
+        })();
+    </script>
     
     @await Html.PartialAsync("_AdminChatWidget")
 

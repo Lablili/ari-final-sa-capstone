@@ -49,16 +49,17 @@
     @await Html.PartialAsync("_DashboardSidebar")
     <main class="main-content" style="padding: 20px;">
 
-        <div class="content-header" style="margin-bottom: 24px; padding: 6px 0 16px 0;">
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
-                <div>
+        <div class="content-header blotter-page-header" style="margin-bottom: 24px; padding: 6px 0 16px 0;">
+            <div class="blotter-header-row" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+                <div style="min-width: 0;">
                     <h2 style="font-weight: 700; margin: 0 0 4px 0; font-size: 1.65rem; color: #1e293b; letter-spacing: -0.02em;">Blotter Reports</h2>
                     <p style="margin: 0; font-size: 0.9rem; color: #64748b;">Official record of apprehensions, marine incidents, and Bantay Dagat blotter entries</p>
                 </div>
-                <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                <div class="blotter-header-actions" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                     <a asp-controller="Home" asp-action="Feedback" 
                        title="Back to Community Reports" 
                        aria-label="Back to Community Reports"
+                       class="blotter-back-btn"
                        style="display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 8px; background: #ffffff; border: 1.5px solid #cbd5e1; color: #475569; text-decoration: none; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 1px 2px rgba(0,0,0,0.05);"
                        onmouseover="this.style.background='#f1f5f9'; this.style.borderColor='#94a3b8'; this.style.color='#1e293b';"
                        onmouseout="this.style.background='#ffffff'; this.style.borderColor='#cbd5e1'; this.style.color='#475569';">
@@ -69,7 +70,8 @@
                     </a>
                     <a asp-action="ExportDoneBlottersCsv" 
                        title="Export Completed Blotter Reports to Excel/CSV" 
-                       style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 8px; background: #0f172a; color: #ffffff; font-weight: 600; font-size: 0.92rem; text-decoration: none; box-shadow: 0 2px 5px rgba(15, 23, 42, 0.2); transition: all 0.2s ease;"
+                       class="blotter-export-btn"
+                       style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 18px; border-radius: 8px; background: #0f172a; color: #ffffff; font-weight: 600; font-size: 0.92rem; text-decoration: none; box-shadow: 0 2px 5px rgba(15, 23, 42, 0.2); transition: all 0.2s ease;"
                        onmouseover="this.style.background='#1e293b'; this.style.boxShadow='0 4px 8px rgba(15, 23, 42, 0.3)';"
                        onmouseout="this.style.background='#0f172a'; this.style.boxShadow='0 2px 5px rgba(15, 23, 42, 0.2)';">
                         <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -80,7 +82,8 @@
                         Download Completed (Excel/CSV)
                     </a>
                     <a asp-action="Create" 
-                       style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 22px; border-radius: 8px; background: #007a70; color: #ffffff; font-weight: 600; font-size: 0.92rem; text-decoration: none; box-shadow: 0 2px 5px rgba(0, 122, 112, 0.25); transition: all 0.2s ease;"
+                       class="blotter-create-btn"
+                       style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 22px; border-radius: 8px; background: #007a70; color: #ffffff; font-weight: 600; font-size: 0.92rem; text-decoration: none; box-shadow: 0 2px 5px rgba(0, 122, 112, 0.25); transition: all 0.2s ease;"
                        onmouseover="this.style.background='#00665e'; this.style.boxShadow='0 4px 8px rgba(0, 122, 112, 0.35)';"
                        onmouseout="this.style.background='#007a70'; this.style.boxShadow='0 2px 5px rgba(0, 122, 112, 0.25)';">
                         <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -93,9 +96,9 @@
             </div>
         </div>
 
-        <div class="card shadow-sm border-0" style="border-radius: 12px; overflow: hidden; background: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.06);">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0" style="font-size: 0.9rem;">
+        <div class="database-container blotter-list-card" style="border-radius: 12px; overflow: hidden; background: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.06);">
+            <div class="table-scroll-container">
+                <table class="fisherfolk-table blotter-table" style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">
                     <thead style="background: #f8fafc; border-bottom: 2px solid #e2e8f0;">
                         <tr>
                             <th style="padding: 14px 16px; font-weight: 600; color: #475569;">File No.</th>
@@ -110,53 +113,53 @@
                         @if (!Model.Any())
                         {
                             <tr>
-                                <td colspan="6" class="text-center py-5 text-muted">
+                                <td colspan="6" style="text-align: center; padding: 40px 20px; color: #64748b;">
                                     <div style="font-size: 2rem; margin-bottom: 8px;">📋</div>
-                                    <div style="font-weight: 600;">No Blotter Reports Found</div>
-                                    <div style="font-size: 0.85rem;">Create a new report or generate one from Community Reports.</div>
+                                    <div style="font-weight: 600; color: #1e293b;">No Blotter Reports Found</div>
+                                    <div style="font-size: 0.85rem; margin-top: 4px;">Create a new report or generate one from Community Reports.</div>
                                 </td>
                             </tr>
                         }
                         @foreach (var item in Model) {
                             var bNo = item.IncidentId.ToString("D2");
-                            <tr>
+                            <tr style="border-bottom: 1px solid #f1f5f9;">
                                 <td style="padding: 14px 16px; font-weight: 700; color: #1e293b;">#@bNo</td>
-                                <td style="padding: 14px 16px; color: #334155;">@item.IncidentDate.ToString("MMMM dd, yyyy hh:mm tt")</td>
-                                <td style="padding: 14px 16px;"><span class="badge" style="background: #e0f2fe; color: #0369a1; font-weight: 600; font-size: 0.8rem; padding: 5px 10px; border-radius: 6px;">@item.IncidentType</span></td>
+                                <td style="padding: 14px 16px; color: #334155; white-space: nowrap;">@item.IncidentDate.ToString("MMM dd, yyyy hh:mm tt")</td>
+                                <td style="padding: 14px 16px;"><span style="display: inline-block; background: #e0f2fe; color: #0369a1; font-weight: 600; font-size: 0.78rem; padding: 4px 10px; border-radius: 6px; white-space: nowrap;">@item.IncidentType</span></td>
                                 <td style="padding: 14px 16px; color: #334155;">@item.Location</td>
                                 <td style="padding: 14px 16px;">
                                     @if (item.Status == "Done" || item.Status == "Closed")
                                     {
-                                        <span class="badge bg-success" style="font-weight: 600; font-size: 0.78rem; padding: 5px 10px; border-radius: 6px; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;">
+                                        <span style="background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; font-weight: 600; font-size: 0.76rem; padding: 4px 10px; border-radius: 6px; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;">
                                             <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
                                             Done
                                         </span>
                                     }
                                     else
                                     {
-                                        <span class="badge bg-warning text-dark" style="font-weight: 600; font-size: 0.78rem; padding: 5px 10px; border-radius: 6px; white-space: nowrap;">
+                                        <span style="background: #fef3c7; color: #92400e; border: 1px solid #fde68a; font-weight: 600; font-size: 0.76rem; padding: 4px 10px; border-radius: 6px; white-space: nowrap; display: inline-block;">
                                             @item.Status
                                         </span>
                                     }
                                 </td>
                                 <td style="padding: 14px 16px; text-align: right; white-space: nowrap;">
-                                    <button type="button" onclick="openBlotterPaperView(@item.IncidentId, '@item.IncidentDate.ToString("yyyy-MM-dd HH:mm")', '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(item.IncidentType ?? ""))', '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(item.Location ?? ""))', '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(item.ActionsTaken ?? ""))', '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(item.Outcome ?? ""))', '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(item.ReportSource ?? ""))', '@item.Status', @(item.RelatedReportSubmissionId.HasValue ? item.RelatedReportSubmissionId.Value.ToString() : "null"))" style="padding: 6px 14px; background: #2563eb; color: white; border: none; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer; margin-right: 6px;">
-                                        View Blotter Paper
+                                    <button type="button" onclick="openBlotterPaperView(@item.IncidentId, '@item.IncidentDate.ToString("yyyy-MM-dd HH:mm")', '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(item.IncidentType ?? ""))', '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(item.Location ?? ""))', '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(item.ActionsTaken ?? ""))', '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(item.Outcome ?? ""))', '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(item.ReportSource ?? ""))', '@item.Status', @(item.RelatedReportSubmissionId.HasValue ? item.RelatedReportSubmissionId.Value.ToString() : "null"))" style="padding: 6px 12px; background: #2563eb; color: white; border: none; border-radius: 6px; font-weight: 600; font-size: 12.5px; cursor: pointer; margin-right: 6px;">
+                                        View Paper
                                     </button>
                                     @if (item.Status == "Done" || item.Status == "Closed")
                                     {
-                                        <button type="button" onclick="toggleBlotterStatus(@item.IncidentId, 'Open')" style="padding: 5px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 500; font-size: 13px; color: #64748b; background: #ffffff; cursor: pointer; margin-right: 6px;" title="Reopen this blotter">
+                                        <button type="button" onclick="toggleBlotterStatus(@item.IncidentId, 'Open')" style="padding: 5px 11px; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 500; font-size: 12.5px; color: #64748b; background: #ffffff; cursor: pointer; margin-right: 6px;" title="Reopen this blotter">
                                             Reopen
                                         </button>
                                     }
                                     else
                                     {
-                                        <button type="button" onclick="toggleBlotterStatus(@item.IncidentId, 'Done')" style="padding: 5px 12px; background: #16a34a; border: none; border-radius: 6px; font-weight: 600; font-size: 13px; color: #ffffff; cursor: pointer; margin-right: 6px; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 1px 3px rgba(22, 163, 74, 0.2);" title="Mark this blotter as Done">
+                                        <button type="button" onclick="toggleBlotterStatus(@item.IncidentId, 'Done')" style="padding: 5px 11px; background: #16a34a; border: none; border-radius: 6px; font-weight: 600; font-size: 12.5px; color: #ffffff; cursor: pointer; margin-right: 6px; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 1px 3px rgba(22, 163, 74, 0.2);" title="Mark this blotter as Done">
                                             <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
                                             Mark Done
                                         </button>
                                     }
-                                    <a asp-action="Edit" asp-route-id="@item.IncidentId" style="padding: 5px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 500; font-size: 13px; color: #475569; text-decoration: none; background: #ffffff;">Edit</a>
+                                    <a asp-action="Edit" asp-route-id="@item.IncidentId" style="padding: 5px 11px; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 500; font-size: 12.5px; color: #475569; text-decoration: none; background: #ffffff;">Edit</a>
                                 </td>
                             </tr>
                         }
@@ -292,7 +295,7 @@
               </div>
               <div>
                 <div contenteditable="true" style="margin-bottom: 35px; outline: none;">Noted by:</div>
-                <div contenteditable="true" style="font-weight: bold; text-decoration: underline; outline: none; display: inline-block; min-width: 150px;">Niven G. PestaÃ±o</div>
+                <div contenteditable="true" style="font-weight: bold; text-decoration: underline; outline: none; display: inline-block; min-width: 150px;">Niven G. Pesta&ntilde;o</div>
                 <div contenteditable="true" style="font-size: 12px; color: #475569; outline: none; margin-top: 4px;">Bantay Dagat Officer</div>
               </div>
             </div>`;

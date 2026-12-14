@@ -66,8 +66,9 @@
     <div class="panel-header">
         <h3>SMS Delivery Logs (Latest 50)</h3>
     </div>
-    <div class="database-container" style="max-height: 500px; overflow-y: auto;">
-        <table class="fisherfolk-table">
+    <div class="database-container sms-monitoring-table-wrap" style="max-height: 500px; overflow-y: auto;">
+        <div class="table-scroll-container">
+        <table class="fisherfolk-table" style="width: 100%; min-width: 680px;">
             <thead>
                 <tr>
                     <th>Log ID</th>
@@ -81,15 +82,16 @@
             <tbody>
                 @foreach (var log in Model)
                 {
+                    var st = (log.Status ?? "").ToUpperInvariant();
                     <tr>
                         <td>#@log.SmsId</td>
                         <td><span class="role-pill super-admin">@log.MessageType</span></td>
-                        <td>@log.PhoneNumber</td>
-                        <td class="font-weight-semibold @(log.Status == "Delivered" ? "text-success" : (log.Status == "Failed" ? "text-danger" : "text-warning"))">
+                        <td style="white-space: nowrap;">@log.PhoneNumber</td>
+                        <td class="font-weight-semibold @(st == "DELIVERED" ? "text-success" : (st == "FAILED" ? "text-danger" : "text-warning"))">
                             @log.Status
                         </td>
-                        <td style="font-size: 0.85rem; color: var(--muted);">@log.TimestampSent.ToString("yyyy-MM-dd HH:mm:ss")</td>
-                        <td style="font-size: 0.85rem; color: var(--muted);">@(log.TimestampReceived?.ToString("yyyy-MM-dd HH:mm:ss") ?? "-")</td>
+                        <td style="font-size: 0.85rem; color: var(--muted); white-space: nowrap;">@log.TimestampSent.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                        <td style="font-size: 0.85rem; color: var(--muted); white-space: nowrap;">@(log.TimestampReceived?.ToString("yyyy-MM-dd HH:mm:ss") ?? "-")</td>
                     </tr>
                 }
                 @if(!Model.Any())
@@ -100,6 +102,7 @@
                 }
             </tbody>
         </table>
+        </div>
     </div>
 </section>
 
