@@ -1,6 +1,8 @@
 using System;
 using System.IO.Ports;
 using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Hosting;
@@ -242,7 +244,7 @@ namespace ari_final_sa_capstone.Services
                     }
                     else if (indata.StartsWith("BALANCE:"))
                     {
-                        string balanceMsg = indata.Substring(8).Trim();
+                        string balanceMsg = DecodePossibleUcs2Hex(indata.Substring(8).Trim());
                         if (!string.IsNullOrWhiteSpace(balanceMsg))
                         {
                             HardwareMonitor.SimBalanceText = balanceMsg;
@@ -337,7 +339,7 @@ namespace ari_final_sa_capstone.Services
         {
             if (string.IsNullOrWhiteSpace(sender)) return false;
             string s = sender.Trim().ToUpperInvariant();
-            return s == "8080" || s == "222" || s == "214" || s == "8888"
+            return s == "8080" || s == "222" || s == "214" || s == "1515" || s == "8888" || s == "9990"
                 || s.Contains("GLOBE") || s.Contains("SMART") || s.Contains("TNT") || s == "TM";
         }
 
@@ -740,6 +742,224 @@ namespace ari_final_sa_capstone.Services
         // ==========================================
         // 3. SIM BALANCE / PROMO QUERY (AT+CUSD OR CARRIER SMS)
         // ==========================================
+        private async Task WriteSerialCommandAsync(string cmd)
+        {
+            foreach (char c in cmd)
+            {
+                _serialPort.Write(c.ToString());
+                await Task.Delay(10);
+            }
+        }
+
+        private static string DecodePossibleUcs2Hex(string text)
+        {
+            if (string.IsNullOrWhiteSpace(text)) return text;
+            string trimmed = text.Trim();
+            if (trimmed.Length < 8 || trimmed.Length % 4 != 0) return trimmed;
+
+            for (int i = 0; i < trimmed.Length; i++)
+            {
+                char ch = trimmed[i];
+                bool isHex = (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f') || (ch >= 'A' && ch <= 'F');
+                if (!isHex) return trimmed;
+            }
+
+            try
+            {
+                var sb = new StringBuilder(trimmed.Length / 4);
+                int printable = 0;
+                for (int i = 0; i < trimmed.Length; i += 4)
+                {
+                    int codePoint = Convert.ToInt32(trimmed.Substring(i, 4), 16);
+                    char decoded = (char)codePoint;
+                    if (decoded == '\r' || decoded == '\n') decoded = ' ';
+                    if (!char.IsControl(decoded)) printable++;
+                    sb.Append(decoded);
+                }
+
+                string result = Regex.Replace(sb.ToString(), @"\s{2,}", " ").Trim();
+                if (result.Length > 0 && printable >= result.Length * 0.8)
+                {
+                    return result;
+                }
+            }
+            catch
+            {
+                // Keep original string if decoding fails
+            }
+
+            return trimmed;
+        }
+
+        private static string? FindBalanceMenuOption(string menuText, int step, bool allowAccountMenu)
+        {
+            if (string.IsNullOrWhiteSpace(menuText)) return null;
+
+            var matches = Regex.Matches(
+                menuText,
+                @"(?:^|\s)(\d{1,2})\s*[:.)\-]\s*(.+?)(?=(?:\s+\d{1,2}\s*[:.)\-])|$)",
+                RegexOptions.IgnoreCase);
+
+            if (matches.Count == 0) return null;
+
+            string? priority1 = null; // Direct balance / balance & services options
+            string? priority2 = null; // Short "Bal" options
+            string? priority3 = null; // Globe/TM "MyAccount" entry menu (step 1 only)
+
+            foreach (Match m in matches)
+            {
+                string num = m.Groups[1].Value.Trim();
+                string label = m.Groups[2].Value.Trim().ToLowerInvariant();
+
+                if (label.StartsWith("back") || label.StartsWith("main") || label.StartsWith("exit"))
+                    continue;
+
+                if (label.Contains("check bal") || label.Contains("bal inq") || label.Contains("balance inq")
+                    || label.Contains("load bal") || label.Contains("balance/serv") || label.Contains("balance & serv")
+                    || label.Contains("bal/serv") || label.Contains("bal/svc") || label.Contains("bal:svc")
+                    || label.Contains("balance") || label.Contains("check usage"))
+                {
+                    priority1 ??= num;
+                }
+                else if (Regex.IsMatch(label, @"\bbal\b") || label.StartsWith("bal:") || label.StartsWith("bal/"))
+                {
+                    priority2 ??= num;
+                }
+                else if (allowAccountMenu && step == 1 && (label.Contains("myaccount") || label.Contains("my account") || label.Contains("account")))
+                {
+                    priority3 ??= num;
+                }
+            }
+
+            return priority1 ?? priority2 ?? priority3;
+        }
+
+        private async Task<string?> SendUssdStepAsync(string ussdInput, int timeoutMs)
+        {
+            _pendingBalanceTcs = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+            string atCmd = $"AT+CUSD=1,\"{ussdInput}\",15\n";
+            _logger.LogInformation($"[SMS GATEWAY] Sending interactive USSD step: {atCmd.Trim()}");
+            await WriteSerialCommandAsync(atCmd);
+
+            var completed = await Task.WhenAny(_pendingBalanceTcs.Task, Task.Delay(timeoutMs));
+            if (completed != _pendingBalanceTcs.Task)
+            {
+                return null;
+            }
+
+            string reply = await _pendingBalanceTcs.Task;
+            if (string.IsNullOrWhiteSpace(reply) || reply.StartsWith("ERR:"))
+            {
+                return reply;
+            }
+
+            return DecodePossibleUcs2Hex(reply);
+        }
+
+        private async Task<(bool Success, string Message)> RunInteractiveUssdBalanceAsync(string ussdCode)
+        {
+            string code = string.IsNullOrWhiteSpace(ussdCode) ? "*123#" : ussdCode.Trim();
+            bool isGlobeMenu = code.Contains("143");
+            string? bestReply = null;
+            string? lastMenu = null;
+
+            try
+            {
+                // Prepare GSM charset and clear any leftover USSD session before dialing
+                await WriteSerialCommandAsync("AT+CSCS=\"GSM\"\n");
+                await Task.Delay(300);
+                await WriteSerialCommandAsync("AT+CUSD=2\n");
+                await Task.Delay(400);
+
+                // Step 1: Dial initial USSD code (*123# Smart/TNT or *143# Globe/TM)
+                string? currentReply = await SendUssdStepAsync(code, 14000);
+                if (string.IsNullOrWhiteSpace(currentReply) || currentReply.StartsWith("ERR:"))
+                {
+                    // Fallback to Arduino's built-in CHECKBAL handler if raw passthrough timed out
+                    _pendingBalanceTcs = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+                    string fallbackCmd = $"CHECKBAL,{code}\n";
+                    _logger.LogInformation($"[SMS GATEWAY] Falling back to Arduino CHECKBAL: {fallbackCmd.Trim()}");
+                    await WriteSerialCommandAsync(fallbackCmd);
+
+                    var fallbackDone = await Task.WhenAny(_pendingBalanceTcs.Task, Task.Delay(16000));
+                    if (fallbackDone == _pendingBalanceTcs.Task)
+                    {
+                        string fbReply = await _pendingBalanceTcs.Task;
+                        if (fbReply.StartsWith("ERR:"))
+                        {
+                            return (false, fbReply.Substring(4));
+                        }
+                        string decoded = DecodePossibleUcs2Hex(fbReply);
+                        HardwareMonitor.SimBalanceText = decoded;
+                        HardwareMonitor.LastBalanceCheckedAt = DateTime.Now;
+                        return (true, decoded);
+                    }
+
+                    return (false, $"No USSD response for {code}. Check SIM signal/registration or try again in a few seconds.");
+                }
+
+                bestReply = currentReply;
+                lastMenu = currentReply;
+
+                // Steps 2–3: Auto-navigate into Balance/Services -> Check Balance if a menu was returned
+                for (int step = 1; step <= 2; step++)
+                {
+                    string? nextOption = FindBalanceMenuOption(currentReply, step, allowAccountMenu: isGlobeMenu);
+                    if (string.IsNullOrEmpty(nextOption))
+                    {
+                        break;
+                    }
+
+                    _logger.LogInformation($"[SMS GATEWAY] Auto-selecting USSD menu option '{nextOption}' (step {step + 1})...");
+                    await Task.Delay(350);
+
+                    string? nextReply = await SendUssdStepAsync(nextOption, 10000);
+                    if (string.IsNullOrWhiteSpace(nextReply) || nextReply.StartsWith("ERR:") || string.Equals(nextReply, lastMenu, StringComparison.OrdinalIgnoreCase))
+                    {
+                        break;
+                    }
+
+                    bestReply = nextReply;
+                    lastMenu = nextReply;
+                    currentReply = nextReply;
+                }
+            }
+            finally
+            {
+                // Always close the interactive USSD session cleanly so outbound SMS is never blocked
+                try
+                {
+                    await WriteSerialCommandAsync("AT+CUSD=2\n");
+                    await Task.Delay(300);
+                }
+                catch { /* ignore cleanup error */ }
+            }
+
+            if (!string.IsNullOrWhiteSpace(bestReply))
+            {
+                // If carrier USSD indicates balance will arrive via SMS, wait briefly to capture it automatically
+                string lower = bestReply.ToLowerInvariant();
+                if (lower.Contains("via sms") || lower.Contains("via text") || lower.Contains("receive an sms")
+                    || lower.Contains("sent via sms") || lower.Contains("being processed"))
+                {
+                    _freshBalanceCheck = true;
+                    _pendingBalanceTcs = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+                    var smsWait = await Task.WhenAny(_pendingBalanceTcs.Task, Task.Delay(8000));
+                    if (smsWait == _pendingBalanceTcs.Task)
+                    {
+                        await Task.Delay(2000);
+                        return (true, HardwareMonitor.SimBalanceText);
+                    }
+                }
+
+                HardwareMonitor.SimBalanceText = bestReply;
+                HardwareMonitor.LastBalanceCheckedAt = DateTime.Now;
+                return (true, bestReply);
+            }
+
+            return (false, $"No USSD response for {code}. Check SIM signal or try again.");
+        }
+
         public async Task<(bool Success, string Message)> CheckSimBalanceAsync(string method, string codeOrTarget)
         {
             if (_isMockMode || _serialPort == null || !_serialPort.IsOpen)
@@ -755,21 +975,26 @@ namespace ari_final_sa_capstone.Services
             try
             {
                 _freshBalanceCheck = true;
-                _pendingBalanceTcs = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+                // Smart/TNT discontinued SMS balance inquiry (?1515 -> 214); automatically use *123# USSD instead
+                if (string.Equals(method, "sms", StringComparison.OrdinalIgnoreCase)
+                    && string.Equals(codeOrTarget, "smart_sms", StringComparison.OrdinalIgnoreCase))
+                {
+                    _logger.LogInformation("[SMS GATEWAY] Smart/TNT SMS (?1515) is discontinued by carrier — routing to *123# USSD.");
+                    return await RunInteractiveUssdBalanceAsync("*123#");
+                }
 
                 if (string.Equals(method, "sms", StringComparison.OrdinalIgnoreCase))
                 {
-                    // Send standard carrier SMS balance inquiry (e.g., BAL -> 222 for Globe/TM, ?1515 -> 214 for Smart/TNT)
-                    string target = codeOrTarget == "smart_sms" ? "214" : "222";
-                    string body = codeOrTarget == "smart_sms" ? "?1515" : "BAL";
+                    _pendingBalanceTcs = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+                    // Send carrier SMS balance inquiry (Globe/TM: BAL -> 222)
+                    string target = "222";
+                    string body = "BAL";
                     string cmd = $"SEND,{target},{body}\n";
                     _logger.LogInformation($"[SMS GATEWAY] Sending carrier balance SMS inquiry: {cmd.Trim()}");
-                    foreach (char c in cmd)
-                    {
-                        _serialPort.Write(c.ToString());
-                        await Task.Delay(10);
-                    }
-                    // Wait up to 25 seconds for carrier SMS reply from 222/8080/214
+                    await WriteSerialCommandAsync(cmd);
+
+                    // Wait up to 25 seconds for carrier SMS reply from 222/8080
                     var completed = await Task.WhenAny(_pendingBalanceTcs.Task, Task.Delay(25000));
                     if (completed == _pendingBalanceTcs.Task)
                     {
@@ -781,27 +1006,9 @@ namespace ari_final_sa_capstone.Services
                 }
                 else
                 {
-                    // USSD AT+CUSD inquiry (e.g., *143# for Globe/TM, *123# for Smart/TNT)
-                    string ussd = string.IsNullOrWhiteSpace(codeOrTarget) ? "*143#" : codeOrTarget.Trim();
-                    string cmd = $"CHECKBAL,{ussd}\n";
-                    _logger.LogInformation($"[SMS GATEWAY] Sending USSD balance command: {cmd.Trim()}");
-                    foreach (char c in cmd)
-                    {
-                        _serialPort.Write(c.ToString());
-                        await Task.Delay(10);
-                    }
-
-                    var completed = await Task.WhenAny(_pendingBalanceTcs.Task, Task.Delay(18000));
-                    if (completed == _pendingBalanceTcs.Task)
-                    {
-                        string reply = await _pendingBalanceTcs.Task;
-                        if (reply.StartsWith("ERR:"))
-                        {
-                            return (false, reply.Substring(4));
-                        }
-                        return (true, reply);
-                    }
-                    return (false, "No USSD response (ensure updated Arduino sketch is uploaded, or try SMS Balance Inquiry / GlobeOne / Smart App).");
+                    // Interactive USSD AT+CUSD inquiry (*123# Smart/TNT -> Balance/Services, *143# Globe/TM -> Balance)
+                    string ussd = string.IsNullOrWhiteSpace(codeOrTarget) ? "*123#" : codeOrTarget.Trim();
+                    return await RunInteractiveUssdBalanceAsync(ussd);
                 }
             }
             catch (Exception ex)

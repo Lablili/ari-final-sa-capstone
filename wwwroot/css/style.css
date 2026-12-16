@@ -4660,4 +4660,240 @@ select.form-input-styled {
   }
 }
 
+/* ==================== ENHANCED CP/MOBILE FISHERFOLK MODALS ==================== */
+@media (max-width: 768px) {
+  #registerFormModal,
+  #fisherfolkDetailModal {
+    z-index: 1200 !important;
+    padding: 12px 10px !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  #registerFormModal .modal-overlay,
+  #fisherfolkDetailModal .modal-overlay {
+    z-index: 1201 !important;
+    background-color: rgba(15, 23, 42, 0.55) !important;
+    backdrop-filter: blur(4px) !important;
+  }
+
+  #registerFormModal .modal-content,
+  #fisherfolkDetailModal .modal-content {
+    z-index: 1202 !important;
+    width: 100% !important;
+    max-width: 520px !important;
+    max-height: 90vh !important;
+    max-height: 90dvh !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    border-radius: 16px !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    box-shadow: 0 20px 40px -12px rgba(15, 23, 42, 0.35) !important;
+  }
+
+  #registerFormModal .modal-header,
+  #fisherfolkDetailModal .modal-header {
+    flex-shrink: 0 !important;
+    padding: 15px 16px !important;
+    background-color: #ffffff !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    gap: 12px !important;
+  }
+
+  #registerFormModal .modal-header h2,
+  #fisherfolkDetailModal .modal-header h2 {
+    font-size: 1.15rem !important;
+    font-weight: 700 !important;
+    line-height: 1.25 !important;
+    color: #0f172a !important;
+    margin: 0 !important;
+  }
+
+  #registerFormModal .modal-close,
+  #fisherfolkDetailModal .modal-close {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 10px !important;
+    background-color: #f1f5f9 !important;
+    color: #475569 !important;
+    font-size: 1.45rem !important;
+    flex-shrink: 0 !important;
+  }
+
+  #registerFormModal .modal-close:active,
+  #fisherfolkDetailModal .modal-close:active {
+    background-color: #e2e8f0 !important;
+    color: #0f172a !important;
+  }
+
+  #registerFormModal .modal-body,
+  #fisherfolkDetailModal .modal-body {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior: contain !important;
+    padding: 16px 16px 20px 16px !important;
+    background-color: #ffffff !important;
+  }
+
+  /* Fix implicit 2nd grid column caused by span-2 status pill -> clean single-column form */
+  #registerFormModal .fisherfolk-form {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 14px !important;
+    width: 100% !important;
+  }
+
+  #registerFormModal .fisherfolk-form > * {
+    grid-column: 1 / -1 !important;
+    min-width: 0 !important;
+  }
+
+  #registerFormModal #fisherfolkStatus {
+    width: fit-content !important;
+    margin: 0 0 2px 0 !important;
+    padding: 5px 12px !important;
+    font-size: 0.78rem !important;
+    font-weight: 600 !important;
+    border-radius: 999px !important;
+    background-color: #e6f4f4 !important;
+    color: #007a78 !important;
+    border: 1px solid #b2dfdf !important;
+  }
+
+  #registerFormModal .field-group {
+    width: 100% !important;
+    gap: 6px !important;
+  }
+
+  #registerFormModal .field-label {
+    font-size: 0.82rem !important;
+    font-weight: 600 !important;
+    color: #334155 !important;
+    line-height: 1.3 !important;
+  }
+
+  #registerFormModal .field-input {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: 46px !important;
+    padding: 10px 14px !important;
+    font-size: 16px !important; /* Prevents iOS / Messenger WebView auto-zoom */
+    line-height: 1.35 !important;
+    border: 1.5px solid #cbd5e1 !important;
+    border-radius: 10px !important;
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03) !important;
+    box-sizing: border-box !important;
+  }
+
+  #registerFormModal .field-input::placeholder {
+    color: #94a3b8 !important;
+    font-size: 0.92rem !important;
+  }
+
+  #registerFormModal .field-input:focus {
+    border-color: #007a78 !important;
+    box-shadow: 0 0 0 3px rgba(0, 122, 120, 0.14) !important;
+  }
+
+  #registerFormModal .field-input[readonly] {
+    background-color: #f1f5f9 !important;
+    border-color: #e2e8f0 !important;
+    color: #64748b !important;
+  }
+
+  #registerFormModal input[type="date"].field-input {
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    display: block !important;
+    min-height: 46px !important;
+    text-align: left !important;
+  }
+
+  #registerFormModal select.field-input {
+    padding-right: 40px !important;
+    background-position: right 12px center !important;
+  }
+
+  #registerFormModal .form-actions {
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+    margin-top: 6px !important;
+    padding-top: 14px !important;
+    border-top: 1px solid #e2e8f0 !important;
+  }
+
+  #registerFormModal .form-btn {
+    min-height: 46px !important;
+    height: auto !important;
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+  }
+
+  #registerFormModal .form-btn-submit {
+    flex: 2 1 0% !important;
+    padding: 10px 16px !important;
+    font-size: 0.92rem !important;
+    box-shadow: 0 2px 6px rgba(0, 122, 120, 0.22) !important;
+  }
+
+  #registerFormModal .form-btn-reset {
+    flex: 1 1 0% !important;
+    padding: 10px 14px !important;
+    font-size: 0.9rem !important;
+  }
+
+  /* Fisherfolk Details Modal on CP/Mobile */
+  #fisherfolkDetailModal .detail-section {
+    gap: 14px !important;
+  }
+
+  #fisherfolkDetailModal .detail-row {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px !important;
+    padding-bottom: 12px !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+  }
+
+  #fisherfolkDetailModal .detail-row:last-child {
+    padding-bottom: 0 !important;
+    border-bottom: none !important;
+  }
+
+  #fisherfolkDetailModal .detail-item {
+    gap: 3px !important;
+  }
+
+  #fisherfolkDetailModal .detail-label {
+    font-size: 0.72rem !important;
+  }
+
+  #fisherfolkDetailModal .detail-value {
+    font-size: 0.94rem !important;
+  }
+}
+
+@media (max-width: 360px) {
+  #registerFormModal .form-actions {
+    flex-direction: column !important;
+  }
+
+  #registerFormModal .form-btn-submit,
+  #registerFormModal .form-btn-reset {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+  }
+}
+
 /*# sourceMappingURL=style.css.map */

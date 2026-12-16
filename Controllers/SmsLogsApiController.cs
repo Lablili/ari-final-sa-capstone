@@ -50,7 +50,7 @@ namespace ari_final_sa_capstone.Controllers
         public async Task<IActionResult> CheckSimBalance([FromBody] BalanceCheckRequest? request)
         {
             string method = request?.Method ?? "ussd";
-            string code = request?.Code ?? "*143#";
+            string code = request?.Code ?? "*123#";
 
             var (success, message) = await _smsWorker.CheckSimBalanceAsync(method, code);
 

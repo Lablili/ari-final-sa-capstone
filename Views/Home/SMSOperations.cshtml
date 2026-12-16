@@ -64,18 +64,17 @@
                     <span id="sim-balance-text">@ViewBag.SimBalanceText</span>
                 </div>
                 <div style="margin-top: 10px; display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-                    <select id="simBalanceMethod" style="flex:1 1 135px; min-width:0; padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.8rem; background:#fff; color:#1e293b;">
-                        <option value="ussd|*143#">Globe / TM USSD (*143#)</option>
-                        <option value="ussd|*123#">Smart / TNT USSD (*123#)</option>
+                    <select id="simBalanceMethod" style="flex:1 1 160px; min-width:0; padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.8rem; background:#fff; color:#1e293b;">
+                        <option value="ussd|*123#">Smart / TNT USSD (*123# Balance)</option>
+                        <option value="ussd|*143#">Globe / TM USSD (*143# Balance)</option>
                         <option value="sms|globe_sms">Globe / TM SMS (BAL → 222)</option>
-                        <option value="sms|smart_sms">Smart / TNT SMS (?1515 → 214)</option>
                     </select>
                     <button type="button" id="btnCheckSimBalance" class="btn-primary" style="padding:6px 12px; font-size:0.8rem; min-height:34px; width:auto !important; flex:0 0 auto;">
                         Check Balance
                     </button>
                 </div>
                 <p style="margin:8px 0 0 0; font-size:0.74rem; color:#64748b;">
-                    Queries SIM900 via <code>AT+CUSD</code> / Carrier SMS, or view promo expiry in GlobeOne / Smart App.
+                    Smart/TNT uses <code>AT+CUSD</code> (<code>*123#</code> → Balance/Services) since carrier SMS (?1515) is discontinued. Globe/TM supports <code>*143#</code> or <code>BAL → 222</code>.
                 </p>
             </div>
 
@@ -947,14 +946,28 @@
             const balTextEl = document.getElementById('sim-balance-text');
             const balTimeEl = document.getElementById('sim-balance-time');
             if (btnCheckBal && balSelect) {
+                try {
+                    const savedMethod = localStorage.getItem('simBalanceMethod');
+                    if (savedMethod && Array.from(balSelect.options).some(o => o.value === savedMethod)) {
+                        balSelect.value = savedMethod;
+                    }
+                    balSelect.addEventListener('change', function() {
+                        try { localStorage.setItem('simBalanceMethod', balSelect.value); } catch (e) {}
+                    });
+                } catch (e) {}
+
                 btnCheckBal.addEventListener('click', async function() {
-                    const parts = (balSelect.value || 'ussd|*143#').split('|');
+                    const parts = (balSelect.value || 'ussd|*123#').split('|');
                     const method = parts[0];
                     const code = parts[1];
                     const origLabel = btnCheckBal.textContent;
                     btnCheckBal.disabled = true;
                     btnCheckBal.textContent = 'Checking...';
-                    if (balTextEl) balTextEl.textContent = 'Querying SIM900 network (up to 15-20s)...';
+                    if (balTextEl) {
+                        balTextEl.textContent = method === 'ussd'
+                            ? `Dialing ${code} & opening Balance/Services via SIM900 (up to 20s)...`
+                            : 'Sending carrier SMS balance inquiry via SIM900 (up to 25s)...';
+                    }
 
                     try {
                         const res = await fetch('/api/SmsLogsApi/check-balance', {
