@@ -9,7 +9,7 @@ using ari_final_sa_capstone.Hubs;
 using ari_final_sa_capstone.Services;
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+
 builder.Services.AddControllersWithViews(options =>
 {
     var policy = new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder()

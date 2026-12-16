@@ -25,8 +25,48 @@ public class HomeController : Controller
 
         var feedbacks = await _db.FeedbackMessages.ToListAsync();
         var totalIncidents = feedbacks.Count;
-        var avgResponseTime = 0; // Not tracked in FeedbackMessages
-        var closedCases = feedbacks.Count(f => f.Status.Equals("resolved", StringComparison.OrdinalIgnoreCase) || f.Status.Equals("closed", StringComparison.OrdinalIgnoreCase));
+
+        static bool IsHandledCase(string? status) =>
+            !string.IsNullOrWhiteSpace(status) && (
+                status.Equals("resolved", StringComparison.OrdinalIgnoreCase) ||
+                status.Equals("closed", StringComparison.OrdinalIgnoreCase) ||
+                status.Equals("done", StringComparison.OrdinalIgnoreCase) ||
+                status.Equals("archived", StringComparison.OrdinalIgnoreCase));
+
+        var closedCases = feedbacks.Count(f => IsHandledCase(f.Status));
+
+        // Calculate real Average Response Time (minutes from report receipt to first admin SMS reply or logged blotter response)
+        var replies = await _db.FeedbackReplies.ToListAsync();
+        var firstReplyByFeedback = replies
+            .GroupBy(r => r.FeedbackId)
+            .ToDictionary(g => g.Key, g => g.Min(r => r.SentAt));
+
+        var responseTimeEntries = new List<(DateTime ReceivedAt, double Minutes)>();
+        foreach (var f in feedbacks)
+        {
+            if (firstReplyByFeedback.TryGetValue(f.Id, out var firstReplyAt))
+            {
+                var receivedAt = f.DateReceived.Date + f.TimeReceived;
+                var diffMin = (firstReplyAt - receivedAt).TotalMinutes;
+                if (diffMin >= 0 && diffMin <= 10080) // ignore negative or >7-day outliers
+                {
+                    responseTimeEntries.Add((receivedAt, diffMin));
+                }
+            }
+        }
+
+        var blotterTimes = await _db.BlotterReports
+            .Where(b => b.ResponseTimeMinutes > 0)
+            .Select(b => new { b.IncidentDate, b.ResponseTimeMinutes })
+            .ToListAsync();
+        foreach (var bt in blotterTimes)
+        {
+            responseTimeEntries.Add((bt.IncidentDate, bt.ResponseTimeMinutes));
+        }
+
+        double avgResponseTime = responseTimeEntries.Any()
+            ? Math.Round(responseTimeEntries.Average(x => x.Minutes), 1)
+            : 0;
         
         var smsLogs = await _db.SMSLogs.ToListAsync();
         var totalSmsSent = smsLogs.Count;
@@ -58,10 +98,14 @@ public class HomeController : Controller
         var lmIncidents = lmFeedbacks.Count;
         ViewBag.IncidentsTrend = Math.Round(GetPctChange(cmIncidents, lmIncidents), 1);
         
-        ViewBag.ResponseTimeTrend = 0;
+        var cmResponseList = responseTimeEntries.Where(x => x.ReceivedAt >= currentMonthStart).Select(x => x.Minutes).ToList();
+        var lmResponseList = responseTimeEntries.Where(x => x.ReceivedAt >= lastMonthStart && x.ReceivedAt < currentMonthStart).Select(x => x.Minutes).ToList();
+        var cmAvgResp = cmResponseList.Any() ? cmResponseList.Average() : 0;
+        var lmAvgResp = lmResponseList.Any() ? lmResponseList.Average() : 0;
+        ViewBag.ResponseTimeTrend = Math.Round(GetPctChange(cmAvgResp, lmAvgResp), 1);
         
-        var cmEnforcement = cmIncidents > 0 ? ((double)cmFeedbacks.Count(f => f.Status.Equals("resolved", StringComparison.OrdinalIgnoreCase)) / cmIncidents) * 100 : 0;
-        var lmEnforcement = lmIncidents > 0 ? ((double)lmFeedbacks.Count(f => f.Status.Equals("resolved", StringComparison.OrdinalIgnoreCase)) / lmIncidents) * 100 : 0;
+        var cmEnforcement = cmIncidents > 0 ? ((double)cmFeedbacks.Count(f => IsHandledCase(f.Status)) / cmIncidents) * 100 : 0;
+        var lmEnforcement = lmIncidents > 0 ? ((double)lmFeedbacks.Count(f => IsHandledCase(f.Status)) / lmIncidents) * 100 : 0;
         ViewBag.EnforcementTrend = Math.Round(GetPctChange(cmEnforcement, lmEnforcement), 1);
         
         // SMS
