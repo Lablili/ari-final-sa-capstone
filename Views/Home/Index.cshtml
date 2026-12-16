@@ -3,6 +3,7 @@
     var sessionRole = Context?.Session?.GetString("UserRole");
     var displayRole = !string.IsNullOrEmpty(sessionRole) ? sessionRole : (User != null && User.Identity.IsAuthenticated ? string.Join(", ", (User.Claims.Where(c => c.Type == System.Security.Claims.ClaimTypes.Role).Select(c => c.Value))) : "");
     var isSuperAdmin = displayRole == "SuperAdmin";
+    var isFisheriesAdmin = displayRole == "FisheriesAdmin";
 }
 
 <div class="dashboard-shell">
@@ -25,6 +26,39 @@
             </div>
         </header>
 
+        @if (isFisheriesAdmin)
+        {
+            <section class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));">
+                <article class="stat-card">
+                    <p class="stat-title">Registered Fisherfolk</p>
+                    <h3 id="stat-fisherfolk">@ViewBag.TotalFisherfolk</h3>
+                    <p class="stat-subtext positive" id="stat-fisherfolk-sub">
+                        @((int)(ViewBag.PendingFisherfolk ?? 0) > 0 ? $"{ViewBag.PendingFisherfolk} Pending Verification" : "Active Registry")
+                    </p>
+                </article>
+                <article class="stat-card">
+                    <p class="stat-title">Registered Vessels</p>
+                    <h3>@ViewBag.RegisteredVessels</h3>
+                    <p class="stat-subtext positive">@ViewBag.ActivePermits With Permit No.</p>
+                </article>
+                <article class="stat-card">
+                    <p class="stat-title">Announcements Sent</p>
+                    <h3>@ViewBag.TotalAnnouncements</h3>
+                    <p class="stat-subtext">@ViewBag.AnnouncementsThisMonth Broadcasts This Month</p>
+                </article>
+                <article class="stat-card">
+                    <p class="stat-title">SMS Delivery Ratio</p>
+                    <h3 id="stat-announcements">@ViewBag.DeliveryRate%</h3>
+                    <p class="stat-subtext" id="stat-announcements-sub">
+                        @if (ViewBag.DeliveryTrend >= 0) { <span class="metric-trend trend-up">&uarr; @ViewBag.DeliveryTrend%</span> } 
+                        else { <span class="metric-trend trend-down">&darr; @Math.Abs(ViewBag.DeliveryTrend)%</span> }
+                        vs. last month
+                    </p>
+                </article>
+            </section>
+        }
+        else
+        {
         <section class="stats-grid">
             <article class="stat-card">
                 <p class="stat-title">Registered Fisherfolk</p>
@@ -42,6 +76,7 @@
                 <p class="stat-subtext" id="stat-announcements-sub">Overall Delivery Rate</p>
             </article>
         </section>
+        }
 
         @if (isSuperAdmin)
         {
@@ -81,6 +116,48 @@
         else
         {
         <section class="content-grid">
+            @if (isFisheriesAdmin)
+            {
+            <article class="panel">
+                <div class="panel-header plain">
+                    <h3>Recently registered fisherfolk</h3>
+                    <a class="panel-link" asp-controller="Home" asp-action="FisherfolkInfo">Open Fisherfolk Registry</a>
+                </div>
+
+                <div class="recent-fisherfolk-list" style="display: flex; flex-direction: column;">
+                    @{
+                        var recentFishers = ViewBag.RecentFisherfolk as List<ari_final_sa_capstone.Models.FisherfolkRegistry> ?? new List<ari_final_sa_capstone.Models.FisherfolkRegistry>();
+                    }
+                    @if (recentFishers.Any())
+                    {
+                        foreach (var ff in recentFishers)
+                        {
+                            var dotColor = string.Equals(ff.RegistrationStatus, "Active", StringComparison.OrdinalIgnoreCase) ? "green" : "amber";
+                            <div class="list-item">
+                                <span class="list-dot @dotColor"></span>
+                                <div>
+                                    <div class="report-heading">
+                                        <p class="item-title">@ff.Fname @(string.IsNullOrWhiteSpace(ff.Mname) ? "" : ff.Mname + " ")@ff.Lname</p>
+                                        <span class="report-badge" style="background:#f0fdfa; color:#0f766e;">Brgy. @ff.Barangay</span>
+                                    </div>
+                                    <p class="item-meta">
+                                        @(string.IsNullOrWhiteSpace(ff.VesselName) ? (string.IsNullOrWhiteSpace(ff.VesselType) ? "No vessel listed" : ff.VesselType) : $"{ff.VesselName} ({ff.VesselType})") &middot; @ff.ContactNumber
+                                    </p>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="list-item">
+                            <div><p class="item-title">No registered fisherfolk yet.</p></div>
+                        </div>
+                    }
+                </div>
+            </article>
+            }
+            else
+            {
             <article class="panel">
                 <div class="panel-header">
                     <h3>Recent community reports</h3>
@@ -129,6 +206,7 @@
                     </div>
                 </div>
                 </article>
+            }
 
             <article class="panel">
                 <div class="panel-header plain">
@@ -215,6 +293,42 @@
         </style>
 
         <div class="dashboard-container">
+            @if (isFisheriesAdmin)
+            {
+                <div class="row-bottom">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3 class="chart-title">Fisherfolk by Barangay</h3>
+                            <span style="color:#94a3b8; font-size:1.2rem;">&middot;&middot;&middot;</span>
+                        </div>
+                        <div style="flex: 1; position: relative; min-height: 240px;">
+                            <canvas id="ffBarangayChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3 class="chart-title">SMS Delivery Breakdown</h3>
+                            <span style="color:#94a3b8; font-size:1.2rem;">&middot;&middot;&middot;</span>
+                        </div>
+                        <div style="flex: 1; position: relative; min-height: 240px;">
+                            <canvas id="ffSmsStatusChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3 class="chart-title">Registered Vessel Types</h3>
+                            <span style="color:#94a3b8; font-size:1.2rem;">&middot;&middot;&middot;</span>
+                        </div>
+                        <div style="flex: 1; position: relative; min-height: 240px;">
+                            <canvas id="ffVesselTypeChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
             <div class="top-metrics-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;">
                 <div class="metric-card">
                     <div class="metric-title">Total Incidents</div>
@@ -292,6 +406,7 @@
                     </div>
                 </div>
             </div>
+            }
         </div>
 
     </main>
@@ -363,7 +478,7 @@
             }
 
 
-            // 5. Gauge Chart
+            // 5. Gauge Chart (BantayDagat / SuperAdmin)
             const totalFisherfolk = @Html.Raw(ViewBag.TotalFisherfolk ?? 0);
             const target = 5000;
             const remainder = target - totalFisherfolk > 0 ? target - totalFisherfolk : 0;
@@ -386,6 +501,84 @@
                         plugins: {
                             legend: { display: false },
                             tooltip: { enabled: false }
+                        }
+                    }
+                });
+            }
+
+            // 6. Fisheries-MAO Dashboard Charts
+            if (document.getElementById('ffBarangayChart')) {
+                const ffBgyLabels = @Html.Raw(ViewBag.FisherfolkBgyLabels ?? "[]");
+                const ffBgyData = @Html.Raw(ViewBag.FisherfolkBgyData ?? "[]");
+                new Chart(document.getElementById('ffBarangayChart').getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: ffBgyLabels,
+                        datasets: [{
+                            label: 'Registered Fisherfolk',
+                            data: ffBgyData,
+                            backgroundColor: ['#0f766e', '#0d9488', '#14b8a6'],
+                            borderRadius: 6,
+                            maxBarThickness: 42
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 }, grid: { borderDash: [4, 4] }, border: { display: false } },
+                            x: { grid: { display: false }, border: { display: false } }
+                        }
+                    }
+                });
+            }
+
+            if (document.getElementById('ffSmsStatusChart')) {
+                const smsStatusLabels = @Html.Raw(ViewBag.SmsStatusLabels ?? "[]");
+                const smsStatusData = @Html.Raw(ViewBag.SmsStatusData ?? "[]");
+                new Chart(document.getElementById('ffSmsStatusChart').getContext('2d'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: smsStatusLabels,
+                        datasets: [{
+                            data: smsStatusData,
+                            backgroundColor: ['#16a34a', '#ef4444', '#f59e0b'],
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '62%',
+                        plugins: {
+                            legend: { position: 'bottom', labels: { usePointStyle: true, padding: 14, font: { size: 12 } } }
+                        }
+                    }
+                });
+            }
+
+            if (document.getElementById('ffVesselTypeChart')) {
+                const vesselLabels = @Html.Raw(ViewBag.VesselTypeLabels ?? "[]");
+                const vesselData = @Html.Raw(ViewBag.VesselTypeData ?? "[]");
+                new Chart(document.getElementById('ffVesselTypeChart').getContext('2d'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: vesselLabels.length ? vesselLabels : ['No Vessels'],
+                        datasets: [{
+                            data: vesselData.length ? vesselData : [1],
+                            backgroundColor: vesselData.length ? ['#0284c7', '#0f766e', '#6366f1', '#f59e0b', '#ec4899', '#64748b'] : ['#e2e8f0'],
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '62%',
+                        plugins: {
+                            legend: { position: 'bottom', labels: { usePointStyle: true, padding: 14, font: { size: 12 } } }
                         }
                     }
                 });

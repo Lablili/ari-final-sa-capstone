@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
+using ari_final_sa_capstone.Data;
 using ari_final_sa_capstone.Models;
+using ari_final_sa_capstone.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Http;
 using System.Threading.Tasks;
@@ -12,20 +14,50 @@ namespace ari_final_sa_capstone.Controllers
     {
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly UserManager<ApplicationUser> _userManager;
-        private readonly ari_final_sa_capstone.Services.IEmailSender _emailSender;
+        private readonly IEmailSender _emailSender;
+        private readonly ApplicationDbContext _db;
 
-        public AccountController(SignInManager<ApplicationUser> signInManager, UserManager<ApplicationUser> userManager, ari_final_sa_capstone.Services.IEmailSender emailSender)
+        public AccountController(
+            SignInManager<ApplicationUser> signInManager,
+            UserManager<ApplicationUser> userManager,
+            IEmailSender emailSender,
+            ApplicationDbContext db)
         {
             _signInManager = signInManager;
             _userManager = userManager;
             _emailSender = emailSender;
+            _db = db;
         }
 
         [HttpGet]
-        public IActionResult Login(string returnUrl = null)
+        public async Task<IActionResult> SessionStatus()
+        {
+            if (User?.Identity?.IsAuthenticated != true)
+            {
+                return Json(new { active = false });
+            }
+
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null || !user.IsActive)
+            {
+                await _signInManager.SignOutAsync();
+                try { HttpContext.Session.Clear(); } catch { }
+                return Json(new { active = false });
+            }
+
+            return Json(new { active = true });
+        }
+
+        [HttpGet]
+        public IActionResult Login(string returnUrl = null, string disabled = null)
         {
             if (User?.Identity?.IsAuthenticated == true)
                 return RedirectToAction("Index", "Home");
+
+            if (disabled == "1")
+            {
+                ModelState.AddModelError(string.Empty, "Your administrator account has been disabled or removed. Please contact the Super Admin.");
+            }
 
             ViewData["ReturnUrl"] = returnUrl;
             return View();
@@ -42,6 +74,13 @@ namespace ari_final_sa_capstone.Controllers
             var user = await _userManager.FindByEmailAsync(model.Email);
             if (user != null)
             {
+                if (!user.IsActive)
+                {
+                    await AuditLogger.LogAsync(_db, HttpContext, $"Blocked login attempt for disabled admin account ({model.Email})", model.Email);
+                    ModelState.AddModelError(string.Empty, "This administrator account has been disabled. Please contact the Super Admin.");
+                    return View(model);
+                }
+
                 // Force isPersistent to false so it requires login every time the browser is restarted.
                 var result = await _signInManager.PasswordSignInAsync(user.UserName, model.Password, isPersistent: false, lockoutOnFailure: true);
                 if (result.Succeeded)
@@ -50,6 +89,8 @@ namespace ari_final_sa_capstone.Controllers
                     var role = roles.FirstOrDefault() ?? string.Empty;
                     HttpContext.Session.SetString("UserRole", role);
                     HttpContext.Session.SetString("UserName", user.FullName ?? user.Email);
+
+                    await AuditLogger.LogAsync(_db, HttpContext, $"Signed in to the system ({(string.IsNullOrEmpty(role) ? "User" : role)})", user.Email ?? user.UserName);
 
                     if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
                         return Redirect(returnUrl);
@@ -65,6 +106,7 @@ namespace ari_final_sa_capstone.Controllers
                 }
                 if (result.IsLockedOut)
                 {
+                    await AuditLogger.LogAsync(_db, HttpContext, $"Account locked out after repeated failed login attempts ({model.Email})", model.Email);
                     ViewData["IsLockedOut"] = true;
                     return View(model);
                 }
@@ -140,6 +182,7 @@ namespace ari_final_sa_capstone.Controllers
             var result = await _userManager.ResetPasswordAsync(user, model.Token, model.Password);
             if (result.Succeeded)
             {
+                await AuditLogger.LogAsync(_db, HttpContext, $"Completed self-service password reset ({model.Email})", model.Email);
                 return RedirectToAction(nameof(ResetPasswordConfirmation));
             }
 
@@ -160,6 +203,8 @@ namespace ari_final_sa_capstone.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()
         {
+            var actor = User?.Identity?.Name ?? HttpContext.Session.GetString("UserName") ?? "admin";
+            await AuditLogger.LogAsync(_db, HttpContext, "Signed out of the system", actor);
             await _signInManager.SignOutAsync();
             HttpContext.Session.Remove("UserRole");
             HttpContext.Session.Remove("UserName");

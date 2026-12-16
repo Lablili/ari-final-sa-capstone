@@ -69,6 +69,14 @@ document.addEventListener("DOMContentLoaded", function () {
         .withAutomaticReconnect([0, 2000, 5000, 10000])
         .build();
 
+    // Instant live kick-out when Super Admin disables or deletes this account
+    connection.on("ForceLogout", function () {
+        fetch('/Account/SessionStatus', { cache: 'no-store' })
+            .finally(function () {
+                window.location.replace('/Account/Login?disabled=1');
+            });
+    });
+
     // 3. Connect to SignalR
     connection.start().then(() => {
         loadHistory();

@@ -61,8 +61,8 @@
             </article>
             <article class="stat-card">
                 <p class="stat-title">Audit Events (Today)</p>
-                <h3 id="stat-audit-events-today">0</h3>
-                <p class="stat-subtext text-muted" id="stat-audit-sub">Logged activities</p>
+                <h3 id="stat-audit-events-today">@Model.AuditEventsToday</h3>
+                <p class="stat-subtext text-muted" id="stat-audit-sub">@Model.TotalAuditEvents total events in trail</p>
             </article>
         </section>
 
@@ -186,7 +186,24 @@
                             </tr>
                         </thead>
                         <tbody id="auditLogsTableBody">
-                            <!-- Populated dynamically in JS -->
+                            @if (Model.AuditLogs != null && Model.AuditLogs.Any())
+                            {
+                                foreach (var log in Model.AuditLogs)
+                                {
+                                    <tr>
+                                        <td style="font-size: 0.85rem; color: var(--muted); white-space: nowrap;">@log.Timestamp.ToString("M/d/yyyy hh:mm tt")</td>
+                                        <td class="font-weight-semibold"><code>@log.Actor</code></td>
+                                        <td>@log.OperationDescription</td>
+                                        <td><small class="text-muted">@log.SourceHost</small></td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="4" style="text-align: center; color: var(--muted); padding: 20px;">No audit events logged yet.</td>
+                                </tr>
+                            }
                         </tbody>
                     </table>
                 </div>
@@ -321,21 +338,13 @@
 
 @section Scripts {
     <script>
-        // Check for Backend Audit event from MVC Actions and log it immediately to Client Database
-        @if (TempData["AuditEvent"] != null)
-        {
-                    <text>
-                            (function() {
-                                var logs = JSON.parse(localStorage.getItem('bantay-dagat-audit-logs') || '[]');
-                                logs.unshift({
-                                    timestamp: new Date().toISOString(),
-                                    user: 'super@admin.com',
-                                    action: '@Html.Raw(TempData["AuditEvent"])',
-                                    host: window.location.hostname || 'localhost'
-                                });
-                                localStorage.setItem('bantay-dagat-audit-logs', JSON.stringify(logs));
-                            })();
-                    </text>
+        function escapeAuditHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
 
         // Set current date
@@ -356,10 +365,8 @@
             // Activate clicked button
             btn.classList.add('active');
             
-            // Refresh data for the specific tab
-            if (tabId === 'adminsTab') {
-                loadOverviewData();
-            } else if (tabId === 'auditTab') {
+            // Refresh live DB audit logs whenever Audit or Overview tab is selected
+            if (tabId === 'auditTab' || tabId === 'adminsTab') {
                 loadAuditLogs();
             }
         }
@@ -423,91 +430,51 @@
         }, 4000);
 
         // ==========================================
-        // DYNAMIC LOCAL STORAGE LOAD & OVERVIEW SYNC
+        // LIVE DATABASE AUDIT LOG LOADER
         // ==========================================
-        function loadOverviewData() {
-            // Update Audit events stats
-            var logs = JSON.parse(localStorage.getItem('bantay-dagat-audit-logs') || '[]');
-            var today = new Date().toLocaleDateString();
-            var todayLogs = logs.filter(l => new Date(l.timestamp).toLocaleDateString() === today).length;
-            
-            var auditEventsEl = document.getElementById('stat-audit-events-today');
-            if (auditEventsEl) {
-                auditEventsEl.textContent = todayLogs;
-            }
-            var auditSubEl = document.getElementById('stat-audit-sub');
-            if (auditSubEl) {
-                auditSubEl.textContent = `${logs.length} total events in trail`;
-            }
-        }
+        async function loadAuditLogs() {
+            try {
+                const res = await fetch('/UserManagement/GetAuditLogs');
+                if (!res.ok) return;
+                const data = await res.json();
 
-
-
-        // ==========================================
-        // AUDIT LOG MANAGEMENT
-        // ==========================================
-        function loadAuditLogs() {
-            var logs = JSON.parse(localStorage.getItem('bantay-dagat-audit-logs') || '[]');
-            
-            // Seed default events if audit trail is empty
-            if (!logs.length) {
-                logs = [
-                    { timestamp: new Date(Date.now() - 3600000 * 24).toISOString(), user: 'system_initializer', action: 'Government database tables migrations applied', host: 'localhost' },
-                    { timestamp: new Date(Date.now() - 3600000 * 23.5).toISOString(), user: 'system_initializer', action: 'Roles seeded: SuperAdmin, BantayDagatAdmin, FisherfolkAdmin', host: 'localhost' },
-                    { timestamp: new Date(Date.now() - 3600000 * 23).toISOString(), user: 'super@admin.com', action: 'SuperAdmin Account initialized', host: '127.0.0.1' }
-                ];
-                localStorage.setItem('bantay-dagat-audit-logs', JSON.stringify(logs));
-            }
-
-            var body = document.getElementById('auditLogsTableBody');
-            if (body) {
-                body.innerHTML = logs.map(l => {
-                    var d = new Date(l.timestamp);
-                    var timeStr = d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                    return `
-                        <tr>
-                            <td style="font-size: 0.85rem; color: var(--muted);">${timeStr}</td>
-                            <td class="font-weight-semibold"><code>${l.user}</code></td>
-                            <td>${l.action}</td>
-                            <td><small class="text-muted">${l.host || '127.0.0.1'}</small></td>
-                        </tr>
-                    `;
-                }).join('');
-            }
-        }
-
-        function logAuditEvent(actionText) {
-            var logs = JSON.parse(localStorage.getItem('bantay-dagat-audit-logs') || '[]');
-            logs.unshift({
-                timestamp: new Date().toISOString(),
-                user: 'super@admin.com',
-                action: actionText,
-                host: window.location.hostname || 'localhost'
-            });
-            localStorage.setItem('bantay-dagat-audit-logs', JSON.stringify(logs));
-            loadOverviewData(); // Update real-time
-            loadAuditLogs();    // Update real-time
-        }
-
-        function clearAuditTrail() {
-            if (confirm("Permanently clear system audit trail logs?")) {
-                localStorage.removeItem('bantay-dagat-audit-logs');
-                loadOverviewData(); // Update real-time
-                loadAuditLogs();    // Update real-time
-            }
-        }
-
-        // Initialize lists on load
-        document.addEventListener('DOMContentLoaded', function() {
-            loadOverviewData();
-            
-            // Listen for changes from other tabs/windows for real-time sync
-            window.addEventListener('storage', function(e) {
-                if (e.key === 'bantay-dagat-audit-logs') {
-                    loadOverviewData();
-                    loadAuditLogs();
+                const auditEventsEl = document.getElementById('stat-audit-events-today');
+                if (auditEventsEl && data.todayCount !== undefined) {
+                    auditEventsEl.textContent = data.todayCount;
                 }
-            });
+                const auditSubEl = document.getElementById('stat-audit-sub');
+                if (auditSubEl && data.totalCount !== undefined) {
+                    auditSubEl.textContent = `${data.totalCount} total events in trail`;
+                }
+
+                const body = document.getElementById('auditLogsTableBody');
+                if (body && Array.isArray(data.logs)) {
+                    if (data.logs.length === 0) {
+                        body.innerHTML = '<tr><td colspan="4" style="text-align: center; color: var(--muted); padding: 20px;">No audit events logged yet.</td></tr>';
+                        return;
+                    }
+                    body.innerHTML = data.logs.map(l => {
+                        const dt = new Date(l.timestamp);
+                        const timeStr = isNaN(dt.getTime())
+                            ? ''
+                            : dt.toLocaleDateString() + ' ' + dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                        return `
+                            <tr>
+                                <td style="font-size: 0.85rem; color: var(--muted); white-space: nowrap;">${escapeAuditHtml(timeStr)}</td>
+                                <td class="font-weight-semibold"><code>${escapeAuditHtml(l.actor)}</code></td>
+                                <td>${escapeAuditHtml(l.description)}</td>
+                                <td><small class="text-muted">${escapeAuditHtml(l.sourceHost || '127.0.0.1')}</small></td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+            } catch (err) {
+                console.error('Failed to load audit logs:', err);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAuditLogs();
         });
     </script>
 }

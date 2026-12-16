@@ -1,13 +1,16 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using ari_final_sa_capstone.Data;
+using ari_final_sa_capstone.Hubs;
 using ari_final_sa_capstone.Models;
+using ari_final_sa_capstone.Services;
 
 namespace ari_final_sa_capstone.Controllers
 {
@@ -17,15 +20,35 @@ namespace ari_final_sa_capstone.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly RoleManager<IdentityRole> _roleManager;
         private readonly ApplicationDbContext _db;
+        private readonly IHubContext<AdminChatHub> _chatHub;
 
         public UserManagementController(
             UserManager<ApplicationUser> userManager,
             RoleManager<IdentityRole> roleManager,
-            ApplicationDbContext db)
+            ApplicationDbContext db,
+            IHubContext<AdminChatHub> chatHub)
         {
             _userManager = userManager;
             _roleManager = roleManager;
             _db = db;
+            _chatHub = chatHub;
+        }
+
+        private async Task ForceDisconnectUserAsync(string userId, string reason)
+        {
+            try
+            {
+                var connIds = AdminChatHub.GetConnectionIdsForUser(userId);
+                if (connIds.Any())
+                {
+                    await _chatHub.Clients.Clients(connIds).SendAsync("ForceLogout", reason);
+                }
+                await _chatHub.Clients.User(userId).SendAsync("ForceLogout", reason);
+            }
+            catch
+            {
+                // Ignore hub notification failures; server-side OnValidatePrincipal still blocks requests
+            }
         }
 
         [HttpGet]
@@ -115,7 +138,46 @@ namespace ari_final_sa_capstone.Controllers
 
             viewModel.Diagnostics.Tables = tables;
 
+            // 3. Load real audit logs from SQL Server
+            try
+            {
+                var todayStart = DateTime.Today;
+                viewModel.AuditLogs = await _db.SystemAuditLogs
+                    .OrderByDescending(a => a.Timestamp)
+                    .Take(100)
+                    .ToListAsync();
+                viewModel.AuditEventsToday = await _db.SystemAuditLogs.CountAsync(a => a.Timestamp >= todayStart);
+                viewModel.TotalAuditEvents = await _db.SystemAuditLogs.CountAsync();
+            }
+            catch
+            {
+                viewModel.AuditLogs = new List<SystemAuditLog>();
+            }
+
             return View(viewModel);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetAuditLogs()
+        {
+            var todayStart = DateTime.Today;
+            var logs = await _db.SystemAuditLogs
+                .OrderByDescending(a => a.Timestamp)
+                .Take(100)
+                .Select(a => new
+                {
+                    id = a.Id,
+                    timestamp = a.Timestamp,
+                    actor = a.Actor,
+                    description = a.OperationDescription,
+                    sourceHost = a.SourceHost
+                })
+                .ToListAsync();
+
+            var todayCount = await _db.SystemAuditLogs.CountAsync(a => a.Timestamp >= todayStart);
+            var totalCount = await _db.SystemAuditLogs.CountAsync();
+
+            return Json(new { logs, todayCount, totalCount });
         }
 
         [HttpPost]
@@ -154,7 +216,7 @@ namespace ari_final_sa_capstone.Controllers
                     await _userManager.AddToRoleAsync(newUser, model.NewAdmin.Role);
                 }
                 TempData["Success"] = $"Admin '{model.NewAdmin.FullName}' created successfully.";
-                TempData["AuditEvent"] = $"Created admin account '{model.NewAdmin.FullName}' ({model.NewAdmin.Role})";
+                await AuditLogger.LogAsync(_db, HttpContext, $"Created admin account '{model.NewAdmin.FullName}' ({model.NewAdmin.Email}) with role {model.NewAdmin.Role}");
             }
             else
             {
@@ -193,9 +255,15 @@ namespace ari_final_sa_capstone.Controllers
 
             if (result.Succeeded)
             {
+                if (!admin.IsActive)
+                {
+                    // Invalidate all active cookies/sessions across all devices immediately
+                    await _userManager.UpdateSecurityStampAsync(admin);
+                    await ForceDisconnectUserAsync(admin.Id, "Your administrator account has been disabled by the Super Admin.");
+                }
                 string status = admin.IsActive ? "activated" : "deactivated";
                 TempData["Success"] = $"Admin account '{admin.FullName}' has been {status}.";
-                TempData["AuditEvent"] = $"{(admin.IsActive ? "Activated" : "Deactivated")} admin account '{admin.FullName}'";
+                await AuditLogger.LogAsync(_db, HttpContext, $"{(admin.IsActive ? "Activated" : "Deactivated")} admin account '{admin.FullName}' ({admin.Email})");
             }
             else
             {
@@ -228,7 +296,7 @@ namespace ari_final_sa_capstone.Controllers
             if (result.Succeeded)
             {
                 TempData["Success"] = $"Password for '{admin.FullName}' was reset successfully.";
-                TempData["AuditEvent"] = $"Reset password for admin account '{admin.FullName}'";
+                await AuditLogger.LogAsync(_db, HttpContext, $"Reset password for admin account '{admin.FullName}' ({admin.Email})");
             }
             else
             {
@@ -262,15 +330,49 @@ namespace ari_final_sa_capstone.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            var result = await _userManager.DeleteAsync(admin);
-            if (result.Succeeded)
+            try
             {
-                TempData["Success"] = $"Admin account '{admin.FullName}' has been deleted.";
-                TempData["AuditEvent"] = $"Deleted admin account '{admin.FullName}'";
+                // Detach/remove Admin Comms messages referencing this user so SQL FK constraints never block deletion
+                var sentMessages = await _db.AdminMessages
+                    .Include(m => m.Attachments)
+                    .Where(m => m.SenderAdminID == admin.Id)
+                    .ToListAsync();
+                if (sentMessages.Any())
+                {
+                    var sentAttachments = sentMessages.SelectMany(m => m.Attachments).ToList();
+                    if (sentAttachments.Any())
+                        _db.AdminMessageAttachments.RemoveRange(sentAttachments);
+                    _db.AdminMessages.RemoveRange(sentMessages);
+                }
+
+                var receivedMessages = await _db.AdminMessages
+                    .Where(m => m.ReceiverAdminID == admin.Id)
+                    .ToListAsync();
+                foreach (var msg in receivedMessages)
+                {
+                    msg.ReceiverAdminID = null;
+                }
+
+                if (sentMessages.Any() || receivedMessages.Any())
+                {
+                    await _db.SaveChangesAsync();
+                }
+
+                var result = await _userManager.DeleteAsync(admin);
+                if (result.Succeeded)
+                {
+                    await ForceDisconnectUserAsync(admin.Id, "Your administrator account has been deleted by the Super Admin.");
+                    TempData["Success"] = $"Admin account '{admin.FullName}' has been deleted.";
+                    await AuditLogger.LogAsync(_db, HttpContext, $"Deleted admin account '{admin.FullName}' ({admin.Email})");
+                }
+                else
+                {
+                    TempData["Error"] = "Failed to delete administrator account: " + string.Join(", ", result.Errors.Select(e => e.Description));
+                }
             }
-            else
+            catch (Exception ex)
             {
-                TempData["Error"] = "Failed to delete administrator account.";
+                TempData["Error"] = $"Could not delete administrator account: {ex.Message}";
             }
 
             return RedirectToAction(nameof(Index));

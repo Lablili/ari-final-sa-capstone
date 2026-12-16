@@ -23,6 +23,7 @@ namespace ari_final_sa_capstone.Data
         public DbSet<AdminMessage> AdminMessages { get; set; }
         public DbSet<AdminMessageAttachment> AdminMessageAttachments { get; set; }
         public DbSet<AdminChatArchive> AdminChatArchives { get; set; }
+        public DbSet<SystemAuditLog> SystemAuditLogs { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {

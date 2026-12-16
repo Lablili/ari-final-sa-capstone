@@ -30,6 +30,17 @@ namespace ari_final_sa_capstone.Hubs
             _userManager = userManager;
         }
 
+        public static List<string> GetConnectionIdsForUser(string userId)
+        {
+            if (string.IsNullOrEmpty(userId) || !OnlineUsers.TryGetValue(userId, out var adminInfo))
+                return new List<string>();
+
+            lock (adminInfo.ConnectionIds)
+            {
+                return adminInfo.ConnectionIds.ToList();
+            }
+        }
+
         public static List<object> GetActiveAdminsList()
         {
             return OnlineUsers.Values.Select(u => (object)new

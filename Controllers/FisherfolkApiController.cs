@@ -1,5 +1,6 @@
 using ari_final_sa_capstone.Data;
 using ari_final_sa_capstone.Models;
+using ari_final_sa_capstone.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -73,6 +74,7 @@ namespace ari_final_sa_capstone.Controllers
 
             _db.FisherfolkRegistries.Add(record);
             await _db.SaveChangesAsync();
+            await AuditLogger.LogAsync(_db, HttpContext, $"Registered fisherfolk '{dto.CompleteName}' (Brgy. {record.Barangay})");
             return Ok(new { id = record.Id });
         }
 
@@ -104,7 +106,25 @@ namespace ari_final_sa_capstone.Controllers
             record.RegistrationStatus = dto.RegistrationStatus ?? "Active";
 
             await _db.SaveChangesAsync();
+            string actionVerb = record.RegistrationStatus == "Inactive" ? "Archived fisherfolk record" : "Updated fisherfolk record";
+            await AuditLogger.LogAsync(_db, HttpContext, $"{actionVerb} '{dto.CompleteName}' (Brgy. {record.Barangay})");
             return Ok();
+        }
+
+        // POST api/fisherfolk/{id}/restore
+        [HttpPost("{id}/restore")]
+        public async Task<IActionResult> Restore(int id)
+        {
+            var record = await _db.FisherfolkRegistries.FindAsync(id);
+            if (record == null) return NotFound();
+
+            record.RegistrationStatus = "Active";
+            record.IsActive = true;
+            await _db.SaveChangesAsync();
+
+            var fullName = $"{record.Fname} {record.Lname}".Trim();
+            await AuditLogger.LogAsync(_db, HttpContext, $"Restored archived fisherfolk record '{fullName}' (Brgy. {record.Barangay})");
+            return Ok(new { success = true, id = record.Id });
         }
 
         // DELETE api/fisherfolk/{id}
@@ -113,8 +133,10 @@ namespace ari_final_sa_capstone.Controllers
         {
             var record = await _db.FisherfolkRegistries.FindAsync(id);
             if (record == null) return NotFound();
+            var fullName = $"{record.Fname} {record.Lname}".Trim();
             _db.FisherfolkRegistries.Remove(record);
             await _db.SaveChangesAsync();
+            await AuditLogger.LogAsync(_db, HttpContext, $"Permanently deleted archived fisherfolk record '{fullName}'");
             return Ok();
         }
     }

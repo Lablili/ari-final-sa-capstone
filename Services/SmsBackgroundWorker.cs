@@ -409,15 +409,30 @@ namespace ari_final_sa_capstone.Services
             using var scope = _serviceProvider.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
-            // 1. Identify Sender
-            string localPhone = phoneNumber.Trim();
+            // 1. Identify Sender & Check Blocked Numbers
+            string rawPhone = phoneNumber.Replace(" ", "").Replace("-", "").Trim();
+            string localPhone = rawPhone;
             if (localPhone.StartsWith("+63"))
             {
                 localPhone = "0" + localPhone.Substring(3);
             }
+            string intlPhone = localPhone.StartsWith("09") && localPhone.Length == 11
+                ? "+63" + localPhone.Substring(1)
+                : rawPhone;
+
+            var nowUtc = DateTime.UtcNow;
+            var isBlocked = await db.BlockedNumbers.AnyAsync(b =>
+                (b.PhoneNumber == phoneNumber || b.PhoneNumber == rawPhone || b.PhoneNumber == localPhone || b.PhoneNumber == intlPhone) &&
+                (b.BlockedUntil == null || b.BlockedUntil > nowUtc));
+
+            if (isBlocked)
+            {
+                _logger.LogWarning($"[SMS GATEWAY] Silently dropped incoming SMS from blocked number {localPhone}");
+                return;
+            }
 
             var fisherfolk = await db.FisherfolkRegistries
-                .FirstOrDefaultAsync(f => f.ContactNumber == phoneNumber || f.ContactNumber == localPhone);
+                .FirstOrDefaultAsync(f => f.ContactNumber == phoneNumber || f.ContactNumber == localPhone || f.ContactNumber == intlPhone);
 
             string senderName = fisherfolk != null ? $"{fisherfolk.Fname} {fisherfolk.Lname}" : "Unregistered Sender";
             
@@ -716,6 +731,8 @@ namespace ari_final_sa_capstone.Services
             {
                 _pendingSmsTcs = null;
                 _pendingSmsPhone = null;
+                // Brief cooldown so SIM900 power/network & Arduino serial settle cleanly during bulk broadcasts
+                await Task.Delay(2000);
                 _sendLock.Release();
             }
         }

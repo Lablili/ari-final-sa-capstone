@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ari_final_sa_capstone.Data;
 using ari_final_sa_capstone.Models;
+using ari_final_sa_capstone.Services;
 using System.Collections.Generic;
 
 namespace ari_final_sa_capstone.Controllers
@@ -134,6 +135,7 @@ namespace ari_final_sa_capstone.Controllers
 
             _context.SMSLogs.AddRange(smsLogs);
             await _context.SaveChangesAsync();
+            await AuditLogger.LogAsync(_context, HttpContext, $"Sent {announcement.Category} announcement '{announcement.Title}' to {phoneNumbers.Count} recipient(s)");
 
             return Ok(new
             {
@@ -183,6 +185,7 @@ namespace ari_final_sa_capstone.Controllers
 
             announcement.IsArchived = !announcement.IsArchived;
             await _context.SaveChangesAsync();
+            await AuditLogger.LogAsync(_context, HttpContext, $"{(announcement.IsArchived ? "Archived" : "Unarchived")} announcement #{id} '{announcement.Title}'");
 
             return Ok(new { success = true, isArchived = announcement.IsArchived });
         }
@@ -200,8 +203,10 @@ namespace ari_final_sa_capstone.Controllers
             var relatedLogs = _context.SMSLogs.Where(s => s.AnnouncementId == id);
             _context.SMSLogs.RemoveRange(relatedLogs);
 
+            var annTitle = announcement.Title;
             _context.Announcements.Remove(announcement);
             await _context.SaveChangesAsync();
+            await AuditLogger.LogAsync(_context, HttpContext, $"Deleted announcement #{id} '{annTitle}' and linked SMS logs");
 
             return Ok(new { success = true });
         }

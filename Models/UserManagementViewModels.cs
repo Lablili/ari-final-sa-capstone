@@ -58,5 +58,8 @@ namespace ari_final_sa_capstone.Models
         public List<AdminUserDisplayViewModel> Admins { get; set; } = new List<AdminUserDisplayViewModel>();
         public CreateAdminViewModel NewAdmin { get; set; } = new CreateAdminViewModel();
         public SystemDiagnosticsViewModel Diagnostics { get; set; } = new SystemDiagnosticsViewModel();
+        public List<SystemAuditLog> AuditLogs { get; set; } = new List<SystemAuditLog>();
+        public int AuditEventsToday { get; set; } = 0;
+        public int TotalAuditEvents { get; set; } = 0;
     }
 }

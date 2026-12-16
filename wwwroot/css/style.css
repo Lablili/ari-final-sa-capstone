@@ -1014,9 +1014,10 @@ body {
   background-color: #475569;
 }
 
-/* Delete & Edit Button styling */
+/* Delete, Edit & Restore Button styling */
 .delete-btn,
-.edit-btn {
+.edit-btn,
+.restore-btn {
   background: transparent;
   border: none;
   color: #64748b;
@@ -1036,9 +1037,14 @@ body {
   color: #2563eb;
   background-color: #eff6ff;
 }
+.restore-btn:hover {
+  color: #059669;
+  background-color: #d1fae5;
+}
 
 .trash-icon,
-.edit-icon {
+.edit-icon,
+.restore-icon {
   width: 15px;
   height: 15px;
 }

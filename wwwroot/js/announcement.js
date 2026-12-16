@@ -62,6 +62,163 @@
     var announcementTitle = document.getElementById("announcementTitle");
     var announcementEffectiveDate = document.getElementById("announcementEffectiveDate");
     var announcementLocation = document.getElementById("announcementLocation");
+    var areaDropdownWrapper = document.getElementById("areaDropdownWrapper");
+    var areaDropdownBtn = document.getElementById("areaDropdownBtn");
+    var areaDropdownText = document.getElementById("areaDropdownText");
+    var areaDropdownMenu = document.getElementById("areaDropdownMenu");
+    var areaCheckAll = document.getElementById("areaCheckAll");
+    var areaBarangayCbs = Array.prototype.slice.call(document.querySelectorAll(".area-barangay-cb"));
+    var areaOtherCb = document.getElementById("areaOtherCb");
+    var areaOtherInputWrap = document.getElementById("areaOtherInputWrap");
+    var areaOtherInput = document.getElementById("areaOtherInput");
+
+    function closeAreaDropdown() {
+        if (!areaDropdownMenu || !areaDropdownBtn) return;
+        areaDropdownMenu.style.display = "none";
+        areaDropdownBtn.classList.remove("is-open");
+        areaDropdownBtn.setAttribute("aria-expanded", "false");
+    }
+
+    function syncAreaLocationValue() {
+        if (!announcementLocation || !areaDropdownText) return;
+        var checkedBrgys = areaBarangayCbs.filter(function (cb) { return cb.checked; }).map(function (cb) { return cb.value; });
+        var allSelected = areaBarangayCbs.length > 0 && checkedBrgys.length === areaBarangayCbs.length;
+
+        if (areaCheckAll) {
+            areaCheckAll.checked = allSelected;
+            areaCheckAll.indeterminate = checkedBrgys.length > 0 && !allSelected;
+        }
+
+        var parts = [];
+        if (allSelected) {
+            parts.push("All Barangays");
+        } else {
+            parts = parts.concat(checkedBrgys);
+        }
+
+        if (areaOtherCb && areaOtherCb.checked) {
+            if (areaOtherInputWrap) areaOtherInputWrap.style.display = "block";
+            var customVal = areaOtherInput ? areaOtherInput.value.trim() : "";
+            if (customVal) parts.push(customVal);
+        } else if (areaOtherInputWrap) {
+            areaOtherInputWrap.style.display = "none";
+        }
+
+        var combined = parts.join(", ");
+        announcementLocation.value = combined;
+
+        if (combined) {
+            areaDropdownText.textContent = combined;
+            areaDropdownText.classList.add("has-value");
+        } else {
+            areaDropdownText.textContent = "Select affected area(s)...";
+            areaDropdownText.classList.remove("has-value");
+        }
+        updatePreview();
+    }
+
+    function resetAreaDropdown() {
+        if (areaCheckAll) {
+            areaCheckAll.checked = false;
+            areaCheckAll.indeterminate = false;
+        }
+        areaBarangayCbs.forEach(function (cb) { cb.checked = false; });
+        if (areaOtherCb) areaOtherCb.checked = false;
+        if (areaOtherInput) areaOtherInput.value = "";
+        if (areaOtherInputWrap) areaOtherInputWrap.style.display = "none";
+        if (announcementLocation) announcementLocation.value = "";
+        if (areaDropdownText) {
+            areaDropdownText.textContent = "Select affected area(s)...";
+            areaDropdownText.classList.remove("has-value");
+        }
+        closeAreaDropdown();
+    }
+
+    function setAreaDropdownFromText(text) {
+        resetAreaDropdown();
+        var raw = String(text || "").trim();
+        if (!raw) return;
+
+        var lower = raw.toLowerCase();
+        var tokens = raw.split(",").map(function (t) { return t.trim(); }).filter(Boolean);
+        var customParts = [];
+
+        if (lower === "all" || lower === "all barangays" || lower === "all brgy") {
+            areaBarangayCbs.forEach(function (cb) { cb.checked = true; });
+        } else {
+            tokens.forEach(function (tok) {
+                var tl = tok.toLowerCase();
+                if (tl === "all barangays" || tl === "all brgy" || tl === "all") {
+                    areaBarangayCbs.forEach(function (cb) { cb.checked = true; });
+                    return;
+                }
+                var matched = false;
+                areaBarangayCbs.forEach(function (cb) {
+                    var brgyName = cb.value.replace(/^Brgy\.\s*/i, "").toLowerCase();
+                    if (tl === cb.value.toLowerCase() || tl === brgyName || tl === ("barangay " + brgyName) || tl === ("brgy " + brgyName)) {
+                        cb.checked = true;
+                        matched = true;
+                    }
+                });
+                if (!matched) customParts.push(tok);
+            });
+        }
+
+        if (customParts.length > 0 && areaOtherCb && areaOtherInput) {
+            areaOtherCb.checked = true;
+            areaOtherInput.value = customParts.join(", ");
+        }
+        syncAreaLocationValue();
+    }
+
+    if (areaDropdownBtn && areaDropdownMenu) {
+        areaDropdownBtn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            var isOpen = areaDropdownMenu.style.display === "block";
+            if (isOpen) {
+                closeAreaDropdown();
+            } else {
+                areaDropdownMenu.style.display = "block";
+                areaDropdownBtn.classList.add("is-open");
+                areaDropdownBtn.setAttribute("aria-expanded", "true");
+            }
+        });
+
+        areaDropdownMenu.addEventListener("click", function (e) {
+            e.stopPropagation();
+        });
+
+        document.addEventListener("click", function (e) {
+            if (areaDropdownWrapper && !areaDropdownWrapper.contains(e.target)) {
+                closeAreaDropdown();
+            }
+        });
+    }
+
+    if (areaCheckAll) {
+        areaCheckAll.addEventListener("change", function () {
+            var checked = areaCheckAll.checked;
+            areaBarangayCbs.forEach(function (cb) { cb.checked = checked; });
+            syncAreaLocationValue();
+        });
+    }
+
+    areaBarangayCbs.forEach(function (cb) {
+        cb.addEventListener("change", syncAreaLocationValue);
+    });
+
+    if (areaOtherCb) {
+        areaOtherCb.addEventListener("change", function () {
+            syncAreaLocationValue();
+            if (areaOtherCb.checked && areaOtherInput) {
+                areaOtherInput.focus();
+            }
+        });
+    }
+
+    if (areaOtherInput) {
+        areaOtherInput.addEventListener("input", syncAreaLocationValue);
+    }
     var announcementPenalty = document.getElementById("announcementPenalty");
     var announcementDetails = document.getElementById("announcementDetails");
     
@@ -573,7 +730,7 @@
                 
                 if (item.template === 'ordinance') {
                     if (announcementTitle) announcementTitle.value = item.title || "";
-                    if (announcementLocation) announcementLocation.value = item.location || "";
+                    setAreaDropdownFromText(item.location || "");
                     if (announcementEffectiveDate) announcementEffectiveDate.value = item.effectiveDate || "";
                     if (announcementPenalty) announcementPenalty.value = item.penalty || "";
                     if (announcementReference) announcementReference.value = item.referenceNo || "";
@@ -605,11 +762,15 @@
         });
     }
     document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && annModal && annModal.style.display === 'flex') closeModal();
+        if (e.key === 'Escape') {
+            if (annModal && annModal.style.display === 'flex') closeModal();
+            closeAreaDropdown();
+        }
     });
     // Reset compose inputs
     clearFormBtn.addEventListener("click", function () {
         announcementForm.reset();
+        resetAreaDropdown();
         updatePreview();
     });
 
@@ -731,6 +892,7 @@
 
         // Clear input form fields
         announcementForm.reset();
+        resetAreaDropdown();
         applyTemplate();
         updatePreview();
         

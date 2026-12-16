@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using System.Linq;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
 using ari_final_sa_capstone.Data;
 using ari_final_sa_capstone.Models;
 using Microsoft.AspNetCore.Identity;
@@ -58,6 +60,28 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Cookie.HttpOnly = true;
     options.Cookie.SameSite = Microsoft.AspNetCore.Http.SameSiteMode.Lax;
     options.Cookie.SecurePolicy = Microsoft.AspNetCore.Http.CookieSecurePolicy.SameAsRequest;
+    options.Events.OnValidatePrincipal = async context =>
+    {
+        await SecurityStampValidator.ValidatePrincipalAsync(context);
+        if (context.Principal == null) return;
+
+        var userId = context.Principal.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userId))
+        {
+            context.RejectPrincipal();
+            await context.HttpContext.SignOutAsync(IdentityConstants.ApplicationScheme);
+            return;
+        }
+
+        var userManager = context.HttpContext.RequestServices.GetRequiredService<UserManager<ApplicationUser>>();
+        var user = await userManager.FindByIdAsync(userId);
+        if (user == null || !user.IsActive)
+        {
+            context.RejectPrincipal();
+            await context.HttpContext.SignOutAsync(IdentityConstants.ApplicationScheme);
+            try { context.HttpContext.Session.Clear(); } catch { }
+        }
+    };
 });
 
 var app = builder.Build();
@@ -140,6 +164,47 @@ using (var scope = app.Services.CreateScope())
         }
 
         await IdentitySeedData.SeedRolesAndAdminAsync(services);
+
+        // Ensure SystemAuditLogs table exists even on already-migrated databases
+        try
+        {
+            await db.Database.ExecuteSqlRawAsync(@"
+                IF OBJECT_ID(N'[dbo].[SystemAuditLogs]', N'U') IS NULL
+                BEGIN
+                    CREATE TABLE [dbo].[SystemAuditLogs] (
+                        [Id] INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+                        [Timestamp] DATETIME2 NOT NULL,
+                        [Actor] NVARCHAR(150) NOT NULL,
+                        [OperationDescription] NVARCHAR(500) NOT NULL,
+                        [SourceHost] NVARCHAR(100) NOT NULL
+                    );
+                END");
+
+            if (!await db.SystemAuditLogs.AnyAsync())
+            {
+                db.SystemAuditLogs.AddRange(
+                    new SystemAuditLog
+                    {
+                        Timestamp = DateTime.Now.AddMinutes(-2),
+                        Actor = "system_initializer",
+                        OperationDescription = "Government database tables initialized and verified",
+                        SourceHost = "localhost"
+                    },
+                    new SystemAuditLog
+                    {
+                        Timestamp = DateTime.Now.AddMinutes(-1),
+                        Actor = "system_initializer",
+                        OperationDescription = "Roles verified: SuperAdmin, BantayDagatAdmin, FisheriesAdmin",
+                        SourceHost = "localhost"
+                    }
+                );
+                await db.SaveChangesAsync();
+            }
+        }
+        catch (Exception auditInitEx)
+        {
+            logger.LogWarning(auditInitEx, "Could not verify or seed SystemAuditLogs table.");
+        }
     }
     catch (Exception ex)
     {

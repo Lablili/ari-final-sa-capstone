@@ -80,6 +80,26 @@
     
     @await Html.PartialAsync("_AdminChatWidget")
 
+    @if (User?.Identity?.IsAuthenticated == true)
+    {
+        <script>
+            (function () {
+                if (window.location.pathname.toLowerCase().startsWith('/account/')) return;
+                async function checkActiveSession() {
+                    try {
+                        var res = await fetch('/Account/SessionStatus', { cache: 'no-store', credentials: 'same-origin' });
+                        if (!res.ok) return;
+                        var data = await res.json();
+                        if (data && data.active === false) {
+                            window.location.replace('/Account/Login?disabled=1');
+                        }
+                    } catch (e) { /* ignore transient network hiccups */ }
+                }
+                setInterval(checkActiveSession, 4000);
+            })();
+        </script>
+    }
+
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

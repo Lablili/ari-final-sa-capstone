@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using ari_final_sa_capstone.Data;
 using ari_final_sa_capstone.Models;
+using ari_final_sa_capstone.Services;
 
 namespace ari_final_sa_capstone.Controllers
 {
@@ -357,6 +358,7 @@ namespace ari_final_sa_capstone.Controllers
                 record.ActionedByAdmin = User.Identity?.Name ?? "Admin";
             }
             await _db.SaveChangesAsync();
+            await AuditLogger.LogAsync(_db, HttpContext, $"Bulk archived {records.Count} community report(s)");
             return Ok(new { success = true, count = records.Count });
         }
 
@@ -368,6 +370,7 @@ namespace ari_final_sa_capstone.Controllers
 
             _db.FeedbackMessages.Remove(record);
             await _db.SaveChangesAsync();
+            await AuditLogger.LogAsync(_db, HttpContext, $"Deleted community report #{id} from {record.ContactNumber}");
             return Ok(new { success = true });
         }
 
@@ -394,6 +397,7 @@ namespace ari_final_sa_capstone.Controllers
             primary.ActionedByAdmin = User.Identity?.Name ?? "Admin";
             
             await _db.SaveChangesAsync();
+            await AuditLogger.LogAsync(_db, HttpContext, $"Merged {children.Count} duplicate report(s) into report #{id}");
             return Ok(new { success = true });
         }
 
@@ -411,6 +415,7 @@ namespace ari_final_sa_capstone.Controllers
             block.BlockedUntil = dto.DurationDays.HasValue && dto.DurationDays > 0 ? DateTime.UtcNow.AddDays(dto.DurationDays.Value) : (DateTime?)null;
             block.BlockedBy = User.Identity?.Name ?? "Admin";
             await _db.SaveChangesAsync();
+            await AuditLogger.LogAsync(_db, HttpContext, $"Blocked phone number {dto.PhoneNumber} ({(dto.DurationDays.HasValue && dto.DurationDays > 0 ? dto.DurationDays + " days" : "Permanent")})");
             return Ok(new { success = true });
         }
 
@@ -423,6 +428,7 @@ namespace ari_final_sa_capstone.Controllers
             {
                 _db.BlockedNumbers.Remove(block);
                 await _db.SaveChangesAsync();
+                await AuditLogger.LogAsync(_db, HttpContext, $"Unblocked phone number {dto.PhoneNumber}");
             }
             return Ok(new { success = true });
         }
@@ -533,6 +539,7 @@ namespace ari_final_sa_capstone.Controllers
             _db.SMSLogs.Add(smsLog);
 
             await _db.SaveChangesAsync();
+            await AuditLogger.LogAsync(_db, HttpContext, $"Sent direct SMS reply #{reply.Id} to {report.ContactNumber} (Report #{id})");
 
             return Ok(new
             {

@@ -90,8 +90,43 @@
                             <input class="form-input-styled" id="announcementEffectiveDate" name="effectiveDate" type="date">
                         </div>
                         <div class="form-field-wrapper">
-                            <label class="form-label-with-icon" for="announcementLocation">Area / Location Affected</label>
-                            <input class="form-input-styled" id="announcementLocation" name="location" type="text" placeholder="e.g. Barangay Kabac">
+                            <label class="form-label-with-icon" for="areaDropdownBtn">Area / Location Affected</label>
+                            <div class="area-dropdown-wrapper" id="areaDropdownWrapper">
+                                <button type="button" id="areaDropdownBtn" class="form-input-styled area-dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
+                                    <span id="areaDropdownText" class="area-dropdown-placeholder">Select affected area(s)...</span>
+                                    <svg class="area-dropdown-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="6 9 12 15 18 9"></polyline>
+                                    </svg>
+                                </button>
+                                <div id="areaDropdownMenu" class="area-dropdown-menu" style="display: none;">
+                                    <label class="area-check-item area-check-all">
+                                        <input type="checkbox" id="areaCheckAll" />
+                                        <span>All Barangays</span>
+                                    </label>
+                                    <div class="area-check-divider"></div>
+                                    <label class="area-check-item">
+                                        <input type="checkbox" class="area-barangay-cb" value="Brgy. Patao" />
+                                        <span>Brgy. Patao</span>
+                                    </label>
+                                    <label class="area-check-item">
+                                        <input type="checkbox" class="area-barangay-cb" value="Brgy. Guiwanon" />
+                                        <span>Brgy. Guiwanon</span>
+                                    </label>
+                                    <label class="area-check-item">
+                                        <input type="checkbox" class="area-barangay-cb" value="Brgy. Sulangan" />
+                                        <span>Brgy. Sulangan</span>
+                                    </label>
+                                    <div class="area-check-divider"></div>
+                                    <label class="area-check-item">
+                                        <input type="checkbox" id="areaOtherCb" />
+                                        <span>Other (specify)</span>
+                                    </label>
+                                    <div id="areaOtherInputWrap" class="area-other-wrap" style="display: none;">
+                                        <input type="text" id="areaOtherInput" class="form-input-styled" placeholder="e.g. Lipayran Island, Brgy. Kabac" autocomplete="off" style="padding: 6px 10px; font-size: 0.86rem;" />
+                                    </div>
+                                </div>
+                                <input type="hidden" id="announcementLocation" name="location" value="" />
+                            </div>
                         </div>
                         <div class="form-field-wrapper form-span-full">
                             <label class="form-label-with-icon" for="announcementPenalty">Penalty / Consequence</label>
@@ -241,6 +276,105 @@
 </div>
 
 @section Scripts {
+    <style>
+        .area-dropdown-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .area-dropdown-trigger {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            text-align: left;
+            background: #ffffff;
+            cursor: pointer;
+            box-sizing: border-box;
+        }
+
+        .area-dropdown-trigger.is-open {
+            border-color: #0d9488;
+            box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
+        }
+
+        .area-dropdown-placeholder {
+            color: #9ca3af;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex: 1;
+        }
+
+        .area-dropdown-placeholder.has-value {
+            color: #111827;
+            font-weight: 500;
+        }
+
+        .area-dropdown-chevron {
+            flex-shrink: 0;
+            color: #6b7280;
+            transition: transform 0.18s ease;
+        }
+
+        .area-dropdown-trigger.is-open .area-dropdown-chevron {
+            transform: rotate(180deg);
+        }
+
+        .area-dropdown-menu {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            background: #ffffff;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+            padding: 6px;
+            z-index: 60;
+        }
+
+        .area-check-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: #1f2937;
+            user-select: none;
+            margin: 0;
+        }
+
+        .area-check-item:hover {
+            background: #f3f4f6;
+        }
+
+        .area-check-all {
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .area-check-item input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: #0d9488;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .area-check-divider {
+            height: 1px;
+            background: #e5e7eb;
+            margin: 4px 6px;
+        }
+
+        .area-other-wrap {
+            padding: 4px 10px 8px 10px;
+        }
+    </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/6.0.1/signalr.min.js"></script>
     <script src="~/js/announcement.js" asp-append-version="true"></script>
 }

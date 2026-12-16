@@ -406,6 +406,35 @@
         await loadFromDb();
     }
 
+    async function restoreFisherfolk(recordId) {
+        if (!confirm("Are you sure you want to restore this fisherfolk record back to the active registry?")) return;
+        if (recordId) {
+            try {
+                var res = await fetch('/api/fisherfolk/' + recordId + '/restore', { method: 'POST' });
+                if (!res.ok) {
+                    // Fallback to PUT /api/fisherfolk/{id} if the backend hasn't been restarted yet
+                    var rec = getFisherfolkDatabase().find(function (r) { return String(r.id) === String(recordId); });
+                    if (rec) {
+                        var payload = Object.assign({}, rec, { registrationStatus: "Active" });
+                        res = await fetch('/api/fisherfolk/' + recordId, {
+                            method: 'PUT',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                    }
+                }
+                if (!res.ok) {
+                    alert("Could not restore record (HTTP " + res.status + "). Please restart the app and try again.");
+                    return;
+                }
+            } catch (e) {
+                alert("Failed to restore record. Please check your connection.");
+                return;
+            }
+        }
+        await loadFromDb();
+    }
+
     async function deletePermanently(recordId) {
         if (confirm("Are you sure you want to permanently delete this record? This action cannot be undone.")) {
             if (recordId) {
@@ -420,6 +449,11 @@
     function populateArchiveTable() {
         var database = getFisherfolkDatabase();
         var archive = database.filter(function(r) { return r.registrationStatus === "Inactive"; });
+
+        var archiveCountBadge = document.getElementById("archiveCountBadge");
+        if (archiveCountBadge) {
+            archiveCountBadge.textContent = archive.length;
+        }
         
         archiveTableBody.innerHTML = "";
         if (archive.length === 0) {
@@ -455,6 +489,12 @@
                 '</td>' +
                 '<td><span class="status-badge ' + statusClass + '">' + statusText + '</span></td>' +
                 '<td style="text-align: center;">' +
+                    '<button class="restore-btn" type="button" data-archive-id="' + record.id + '" title="Restore Record" style="margin-right: 5px;">' +
+                        '<svg class="restore-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" width="18" height="18">' +
+                            '<polyline stroke-linecap="round" stroke-linejoin="round" points="1 4 1 10 7 10"></polyline>' +
+                            '<path stroke-linecap="round" stroke-linejoin="round" d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>' +
+                        '</svg>' +
+                    '</button>' +
                     '<button class="delete-btn" type="button" data-archive-id="' + record.id + '" title="Permanently Delete">' +
                         '<svg class="trash-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" width="18" height="18">' +
                             '<path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />' +
@@ -463,8 +503,13 @@
                 '</td>';
 
             row.addEventListener("click", function (event) {
+                var restoreBtn = event.target.closest(".restore-btn");
                 var deleteBtn = event.target.closest(".delete-btn");
-                if (deleteBtn) {
+                if (restoreBtn) {
+                    var idToRestore = restoreBtn.getAttribute("data-archive-id");
+                    restoreFisherfolk(idToRestore);
+                    event.stopPropagation();
+                } else if (deleteBtn) {
                     var idToDelete = deleteBtn.getAttribute("data-archive-id");
                     deletePermanently(idToDelete);
                     event.stopPropagation();
@@ -473,11 +518,6 @@
 
             archiveTableBody.appendChild(row);
         });
-
-        var archiveCountBadge = document.getElementById("archiveCountBadge");
-        if (archiveCountBadge) {
-            archiveCountBadge.textContent = archive.length;
-        }
     }
 
     function showDashboard() {

@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ari_final_sa_capstone.Data;
 using ari_final_sa_capstone.Services;
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -24,6 +26,11 @@ namespace ari_final_sa_capstone.Controllers
         {
             public string? Method { get; set; } // "ussd" or "sms"
             public string? Code { get; set; }   // "*143#", "*123#", "globe_sms", "smart_sms"
+        }
+
+        public class RetryFailedRequest
+        {
+            public List<int> SmsIds { get; set; } = new();
         }
 
         [HttpGet("balance")]
@@ -61,6 +68,7 @@ namespace ari_final_sa_capstone.Controllers
         public async Task<IActionResult> GetSentMessages()
         {
             var rawLogs = await _db.SMSLogs
+                .Where(s => s.Status != "RECEIVED")
                 .OrderByDescending(s => s.TimestampSent)
                 .Take(200) // Limit to latest 200 for performance
                 .ToListAsync();
@@ -101,15 +109,90 @@ namespace ari_final_sa_capstone.Controllers
 
                 return new
                 {
+                    s.SmsId,
                     s.Status,
                     s.PhoneNumber,
                     s.MessageType,
                     s.TimestampSent,
+                    s.RetryCount,
                     MessageContent = content
                 };
             }).ToList();
 
             return Ok(sentMessages);
+        }
+
+        [HttpGet("stats")]
+        public async Task<IActionResult> GetStats()
+        {
+            var today = DateTime.Today;
+            int smsSentToday = await _db.SMSLogs.CountAsync(s => s.TimestampSent >= today && s.Status == "DELIVERED");
+            int smsFailedToday = await _db.SMSLogs.CountAsync(s => s.TimestampSent >= today && s.Status == "FAILED");
+            int totalToday = smsSentToday + smsFailedToday;
+            double successRate = totalToday == 0 ? 0 : Math.Round((double)smsSentToday / totalToday * 100, 1);
+
+            var monthStart = new DateTime(today.Year, today.Month, 1);
+            int smsUsedThisMonth = await _db.SMSLogs.CountAsync(s => s.TimestampSent >= monthStart && s.Status == "DELIVERED");
+
+            return Ok(new
+            {
+                smsSentToday,
+                smsFailedToday,
+                successRate = successRate.ToString("0.0") + "%",
+                smsUsedThisMonth
+            });
+        }
+
+        [HttpPost("retry")]
+        public async Task<IActionResult> RetryFailedMessages([FromBody] RetryFailedRequest? request)
+        {
+            var ids = request?.SmsIds?
+                .Where(id => id > 0)
+                .Distinct()
+                .ToList();
+
+            if (ids == null || ids.Count == 0)
+            {
+                return BadRequest(new { success = false, message = "Please select at least one failed message to retry." });
+            }
+
+            var logsToRetry = await _db.SMSLogs
+                .Where(s => ids.Contains(s.SmsId) && s.Status == "FAILED")
+                .ToListAsync();
+
+            if (logsToRetry.Count == 0)
+            {
+                return BadRequest(new { success = false, message = "None of the selected messages are currently in FAILED status." });
+            }
+
+            var now = DateTime.Now;
+            foreach (var log in logsToRetry)
+            {
+                log.Status = "PENDING";
+                log.TimestampSent = now;
+
+                if (!string.IsNullOrWhiteSpace(log.MessageType)
+                    && log.MessageType.StartsWith("Reply #", StringComparison.OrdinalIgnoreCase)
+                    && int.TryParse(log.MessageType.Substring(7).Trim(), out int replyId))
+                {
+                    var reply = await _db.FeedbackReplies.FindAsync(replyId);
+                    if (reply != null)
+                    {
+                        reply.Status = "PENDING";
+                    }
+                }
+            }
+
+            await _db.SaveChangesAsync();
+            await AuditLogger.LogAsync(_db, HttpContext, $"Queued {logsToRetry.Count} selected failed SMS message(s) for retry");
+
+            return Ok(new
+            {
+                success = true,
+                queuedCount = logsToRetry.Count,
+                smsIds = logsToRetry.Select(l => l.SmsId).ToList(),
+                message = $"Queued {logsToRetry.Count} failed message(s) for resending."
+            });
         }
 
         [HttpGet("received")]

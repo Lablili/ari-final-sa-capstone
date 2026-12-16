@@ -33,7 +33,15 @@ public class HomeController : Controller
         var deliveredSms = smsLogs.Count(s => s.Status == "DELIVERED");
         var deliveryRate = totalSmsSent > 0 ? (double)deliveredSms / totalSmsSent * 100 : 0;
 
-        var totalFisherfolk = await _db.FisherfolkRegistries.CountAsync(f => f.RegistrationStatus != "Inactive");
+        var allFisherfolk = await _db.FisherfolkRegistries.ToListAsync();
+        var activeFisherfolkList = allFisherfolk.Where(f => f.RegistrationStatus != "Inactive").ToList();
+        var totalFisherfolk = activeFisherfolkList.Count;
+        var pendingFisherfolk = activeFisherfolkList.Count(f => string.Equals(f.RegistrationStatus, "Pending Verification", StringComparison.OrdinalIgnoreCase));
+        var registeredVessels = activeFisherfolkList.Count(f => !string.IsNullOrWhiteSpace(f.VesselName) || !string.IsNullOrWhiteSpace(f.BoatNumber));
+        var activePermits = activeFisherfolkList.Count(f => !string.IsNullOrWhiteSpace(f.PermitNumber));
+
+        var allAnnouncements = await _db.Announcements.ToListAsync();
+        var totalAnnouncements = allAnnouncements.Count;
         
         // --- TREND CALCULATION LOGIC ---
         var now = DateTime.Now;
@@ -105,6 +113,43 @@ public class HomeController : Controller
                                      .ToList();
         ViewBag.IncidentStatusLabels = System.Text.Json.JsonSerializer.Serialize(incidentStatus.Select(x => x.Status));
         ViewBag.IncidentStatusData = System.Text.Json.JsonSerializer.Serialize(incidentStatus.Select(x => x.Count));
+
+        // --- FISHERIES-MAO DASHBOARD ANALYTICS ---
+        ViewBag.PendingFisherfolk = pendingFisherfolk;
+        ViewBag.RegisteredVessels = registeredVessels;
+        ViewBag.ActivePermits = activePermits;
+        ViewBag.TotalAnnouncements = totalAnnouncements;
+        ViewBag.AnnouncementsThisMonth = allAnnouncements.Count(a => a.CreatedAt >= currentMonthStart);
+
+        ViewBag.RecentFisherfolk = activeFisherfolkList
+            .OrderByDescending(f => f.Id)
+            .Take(4)
+            .ToList();
+
+        // Chart 1: Fisherfolk by Barangay
+        var ffBgyLabels = new[] { "Patao", "Guiwanon", "Sulangan" };
+        var ffBgyData = ffBgyLabels
+            .Select(b => activeFisherfolkList.Count(f => string.Equals(f.Barangay, b, StringComparison.OrdinalIgnoreCase)))
+            .ToList();
+        ViewBag.FisherfolkBgyLabels = System.Text.Json.JsonSerializer.Serialize(ffBgyLabels);
+        ViewBag.FisherfolkBgyData = System.Text.Json.JsonSerializer.Serialize(ffBgyData);
+
+        // Chart 2: Outbound SMS Delivery Breakdown
+        var outboundLogs = smsLogs.Where(s => !string.Equals(s.Status, "RECEIVED", StringComparison.OrdinalIgnoreCase)).ToList();
+        var smsDeliveredCount = outboundLogs.Count(s => string.Equals(s.Status, "DELIVERED", StringComparison.OrdinalIgnoreCase));
+        var smsFailedCount = outboundLogs.Count(s => string.Equals(s.Status, "FAILED", StringComparison.OrdinalIgnoreCase));
+        var smsPendingCount = outboundLogs.Count(s => string.Equals(s.Status, "PENDING", StringComparison.OrdinalIgnoreCase) || string.Equals(s.Status, "SENDING", StringComparison.OrdinalIgnoreCase));
+        ViewBag.SmsStatusLabels = System.Text.Json.JsonSerializer.Serialize(new[] { "Delivered", "Failed", "Pending / Sending" });
+        ViewBag.SmsStatusData = System.Text.Json.JsonSerializer.Serialize(new[] { smsDeliveredCount, smsFailedCount, smsPendingCount });
+
+        // Chart 3: Vessel Types / Gear Breakdown
+        var vesselGroups = activeFisherfolkList
+            .GroupBy(f => string.IsNullOrWhiteSpace(f.VesselType) ? "Unspecified" : f.VesselType.Trim())
+            .OrderByDescending(g => g.Count())
+            .Select(g => new { Type = g.Key, Count = g.Count() })
+            .ToList();
+        ViewBag.VesselTypeLabels = System.Text.Json.JsonSerializer.Serialize(vesselGroups.Select(x => x.Type));
+        ViewBag.VesselTypeData = System.Text.Json.JsonSerializer.Serialize(vesselGroups.Select(x => x.Count));
 
         return View();
     }
@@ -332,6 +377,7 @@ public class HomeController : Controller
         ViewBag.LastBalanceCheckedAt = ari_final_sa_capstone.Services.HardwareMonitor.LastBalanceCheckedAt?.ToString("MMM dd, yyyy hh:mm tt") ?? "Never";
         
         var rawRecentLogs = await (from s in _db.SMSLogs
+                                   where s.Status != "RECEIVED"
                                    join a in _db.Announcements on s.AnnouncementId equals a.Id into aGroup
                                    from a in aGroup.DefaultIfEmpty()
                                    orderby s.TimestampSent descending
